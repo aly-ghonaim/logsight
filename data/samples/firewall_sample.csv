@@ -1,0 +1,6 @@
+timestamp,src_ip,dst_ip,dst_port,protocol,action,bytes_sent,bytes_received
+2026-11-24T14:20:30Z,192.0.2.45,203.0.113.10,22,tcp,denied,0,0
+2026-11-24T14:21:00Z,198.51.100.12,203.0.113.10,22,tcp,allowed,1200,3400
+2026-11-24T14:23:10Z,198.51.100.12,203.0.113.10,443,tcp,allowed,500,9000
+not-a-time,198.51.100.12,203.0.113.10,22,tcp,allowed,10,10
+2026-11-24T14:24:00Z,198.51.100.12,203.0.113.10,22,tcp,dropped,0,0
