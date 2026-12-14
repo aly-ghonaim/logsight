@@ -11,3 +11,5 @@ Update this file in the same PR as the work, not at the end.
 
 Each member commits under their own name and email, on feature branches, merged by PR.
 Every PR needs a reviewer who is not its author and who can explain the code.
+
+Note (14 Dec 2026): the m2/loaders work was written by Abdallah Elbadrawy. His Claude Code session could not push to GitHub (403 access error), so Aly committed and pushed it on his behalf, with Abdallah kept as the commit author.
