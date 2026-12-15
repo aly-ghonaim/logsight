@@ -90,5 +90,5 @@ def test_a_perfect_detector_on_real_generator_output_scores_one(tmp_path):
 
     result = evaluation.score(alerts, folder / "ground_truth.csv")
 
-    assert (result["tp"], result["fp"], result["fn"]) == (40, 0, 0)
+    assert (result["tp"], result["fp"], result["fn"]) == (len(events_of_attack), 0, 0)
     assert result["f1"] == 1.0
