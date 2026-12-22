@@ -65,3 +65,18 @@ def test_alerts_round_trip(tmp_path):
     storage.save_alerts(db, [alert])
     storage.save_alerts(db, [alert])  # saving again does not duplicate
     assert storage.load_alerts(db) == [alert]
+
+
+def test_sql_is_never_built_with_string_formatting():
+    # Our rule: every SQL statement is fixed text; values only go in through "?".
+    # Read storage.py itself and fail if an f-string or % formatting holds SQL.
+    source = (Path(__file__).parent.parent / "logsight" / "storage.py").read_text(encoding="utf-8")
+    for line_number, line in enumerate(source.splitlines(), start=1):
+        upper = line.upper()
+        has_sql = False
+        for keyword in ("SELECT ", "INSERT ", "DELETE ", "UPDATE ", "CREATE "):
+            if keyword in upper:
+                has_sql = True
+        if has_sql:
+            assert 'f"' not in line and "f'" not in line, f"line {line_number}: SQL in an f-string"
+            assert '" %' not in line and "' %" not in line, f"line {line_number}: SQL with % formatting"

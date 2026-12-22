@@ -52,6 +52,22 @@ CREATE TABLE IF NOT EXISTS alert_events (
 );
 """
 
+# Both statements are written out in full: no f-strings or % formatting in SQL, ever.
+# The column order matches the Event fields in schema.py, because save() builds each
+# row in EVENT_FIELDS order and load_events() zips the result with EVENT_FIELDS.
+INSERT_EVENT = (
+    "INSERT OR REPLACE INTO events (event_id, source_type, source_file, source_record_id, "
+    "raw_record, timestamp_utc, event_category, event_action, username, src_ip, dst_ip, "
+    "src_port, dst_port, host, auth_method, extra) "
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+)
+SELECT_EVENTS = (
+    "SELECT event_id, source_type, source_file, source_record_id, raw_record, "
+    "timestamp_utc, event_category, event_action, username, src_ip, dst_ip, "
+    "src_port, dst_port, host, auth_method, extra FROM events "
+    "ORDER BY timestamp_utc IS NULL, timestamp_utc, event_id"
+)
+
 
 def connect(db: Path) -> sqlite3.Connection:
     connection = sqlite3.connect(str(db))
@@ -61,8 +77,6 @@ def connect(db: Path) -> sqlite3.Connection:
 
 def save(db: Path, events: list[Event], issues: list[IngestIssue]) -> None:
     """Create the tables if needed and store events and ingest issues."""
-    columns = ", ".join(EVENT_FIELDS)
-    placeholders = ", ".join("?" for _ in EVENT_FIELDS)
     event_rows = []
     for event in events:
         row = []
@@ -80,8 +94,7 @@ def save(db: Path, events: list[Event], issues: list[IngestIssue]) -> None:
     connection = connect(db)
     with connection:  # one transaction: all saved, or nothing on error
         # IDs are deterministic, so loading the same file twice replaces, not duplicates.
-        connection.executemany(
-            f"INSERT OR REPLACE INTO events ({columns}) VALUES ({placeholders})", event_rows)
+        connection.executemany(INSERT_EVENT, event_rows)
         connection.executemany(
             "INSERT OR IGNORE INTO ingest_issues VALUES (?, ?, ?, ?, ?)", issue_rows)
     connection.close()
@@ -90,10 +103,7 @@ def save(db: Path, events: list[Event], issues: list[IngestIssue]) -> None:
 def load_events(db: Path) -> list[Event]:
     """Return all stored events, ordered by timestamp_utc (nulls last)."""
     connection = connect(db)
-    columns = ", ".join(EVENT_FIELDS)
-    rows = connection.execute(
-        f"SELECT {columns} FROM events "
-        "ORDER BY timestamp_utc IS NULL, timestamp_utc, event_id").fetchall()
+    rows = connection.execute(SELECT_EVENTS).fetchall()
     connection.close()
 
     events = []
