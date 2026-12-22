@@ -6,7 +6,7 @@ How to read this file:
 
 ---
 
-## Current state (updated Tue 22 Dec 2026, 15:28)
+## Current state (updated Tue 22 Dec 2026, 15:59)
 
 | Checkpoint | Date |
 |---|---|
@@ -19,7 +19,7 @@ Open pull requests: #6 (this log), #7 (Marwan's work), #8 (hard cases), #9 (deci
 
 | Member | Module | Done | Left |
 |---|---|---|---|
-| M1 Aly Ghoneim | `schema.py`, `generators/`, `cli.py`, `tree_detector.py` | Generator hard cases (PR #8). Decision tree trained on seeds 1-3 and compared with R1+R2 on held-out seeds 101-103, plus a leave-one-scenario-out test: leaving any attack type out of training drops the tree's recall from 0.83 to 0.57-0.68 (PR #9). README setup and usage section (PR #10). Dashboard look: dark analyst theme, a colour per severity and a Splunk-style panel layout (PR #12, on Marwan's dashboard). Critical severity band, 80 or above (PR #13). Team log (PR #6). Pushed Marwan's work for him (PR #7). Approved `scikit-learn`. | Replace the "Pending" cells of his `ai_use_log.md` rows in #8, #9, #10, #12 and #13 with his own words, and add a row for #6. Merge the open PRs once the rows are filled. Set up the Fortinet firewall on his laptop and give Badrawy its logs (synthetic traffic with RFC 5737 addresses only). On hold until the libraries are approved: SHAP explanations (`shap`) and measuring test coverage (`pytest-cov`). 3 papers, plus the decision-tree and explainable-AI sources. |
+| M1 Aly Ghoneim | `schema.py`, `generators/`, `cli.py`, `tree_detector.py` | Generator hard cases (PR #8). Decision tree trained on seeds 1-3 and compared with R1+R2 on held-out seeds 101-103, plus a leave-one-scenario-out test: leaving any attack type out of training drops the tree's recall from 0.83 to 0.57-0.68 (PR #9). README setup and usage section (PR #10). Dashboard look: dark analyst theme, a colour per severity and a Splunk-style panel layout (PR #12, on Marwan's dashboard). Critical severity band, 80 or above (PR #13). SHAP explanations for the tree (PR #9). Test coverage measured: 94% with all PRs merged. Team log (PR #6). Pushed Marwan's work for him (PR #7). Approved `scikit-learn`. | Replace the "Pending" cells of his `ai_use_log.md` rows in #8, #9, #10, #12 and #13 with his own words, and add a row for #6. Merge the open PRs once the rows are filled. Set up the Fortinet firewall on his laptop and give Badrawy its logs (synthetic traffic with RFC 5737 addresses only). Rewrite the draft wording in his AI-use log rows before merge. 3 papers, plus the decision-tree and explainable-AI sources. |
 | M2 Badrawy | `ingestion/`, `storage.py` | Loaders and storage merged (PR #4). SQL in `storage.py` is fixed text with a test that blocks f-string SQL (PR #11, sent to Aly 22 Dec, pushed by Aly under Badrawy's name). | Round-trip test: alerts saved with their matched event IDs in `alert_events` load back intact. Edge cases: empty file, missing CSV columns, byte-order mark, invalid username. Save 50k events in a few seconds. Code for the Fortinet firewall, using the logs from Aly's laptop (exact scope to agree with Aly). 3 papers. |
 | M3 Eissa | `rules.py`, `export.py` | R1 and R2 rules merged (PR #2). Presentation merged (PR #5). | Review PR #13 (critical band in his `rules.py`: `CRITICAL_FROM = 80`) and be able to explain it. `export_alerts_csv` in `export.py` (still a stub; the dashboard's export button in #7 needs it). Brief test 5: every alert's matched events exist. Write the two edge-case decisions (window boundary, two successes after one brute force) into the data dictionary. 3 papers. |
 | M4 Marwan Rasim Ali | `evaluation.py`, `dashboard/` | Scoring (`score`, `metrics`) merged (PR #3). Dashboard with tests; `sweep`, `final_run`, `measure_latency`, `explain_errors`; `docs/experiment_log.md` (protocol, no runs yet); draft experiments section; `docs/related_work.md` with 3 drafted papers. All in PR #7 (written 14 Dec, handed to Aly, pushed by Aly under Marwan's name). 86 tests pass on `main` plus #7. | Read PR #12 before his viva: it changes his `app.py` (severity colours, filter bar on top, panel layout, critical level) and adds `.streamlit/config.toml`. Replace the two "Pending" cells of his `ai_use_log.md` row in #7 with his own words. Read the 3 papers and rewrite the notes in his own words (none is ticked as read). Latency sizes: with the hard cases (#8) every dataset has 1,135 fixed records, so the 1,000-record latency dataset can't be built and `test_latency_datasets_are_close_to_the_requested_size` fails once #7 and #8 are both merged; start `LATENCY_SIZES` at 2,000 or loosen the test for the smallest size. Run the sweep, final and latency runs and record them in `docs/experiment_log.md` (due Thu 24 Dec). |
@@ -29,12 +29,21 @@ Open pull requests: #6 (this log), #7 (Marwan's work), #8 (hard cases), #9 (deci
 Team-wide open items:
 - References: 0 of 12 papers read and on `main`. Marwan's 3 drafts (Axelsson 2000; Arp et al. 2022; Alahmadi et al. 2022) are in PR #7, not yet read. Now due by the code freeze, Mon 28 Dec. Each entry: title, authors, year, DOI, two sentences in your own words, and only papers you opened and read.
 - New reference topic with no owner yet: decision trees for intrusion detection, and SHAP / explainable AI. Proposed owner: Aly.
-- Dependencies: `scikit-learn` approved by Aly on 22 Dec (PR #9). `shap` and `pytest-cov` not approved for now.
+- Dependencies: `scikit-learn`, `shap` and `pytest-cov` approved by Aly on 22 Dec (all in PR #9).
 - Firewall: the instructor's "firewall implementation" means a real Fortinet (FortiGate) firewall. Plan (22 Dec): Aly runs it on his laptop; Badrawy writes the code for it. The brief and `CLAUDE.md` still ban blocking and remediation, and the data rules still apply: logs used in the project must contain only synthetic traffic with RFC 5737 addresses, no real personal or network data.
 
 ---
 
 ## Change log
+
+### Tue 22 Dec 2026, 15:59: SHAP, coverage, draft AI-use wording
+
+| What changed | From | To | Why |
+|---|---|---|---|
+| Dependencies | `shap` and `pytest-cov` not approved | Both approved and pinned in PR #9 | Aly's decision: SHAP answers the instructor's explainable-AI request; coverage is a planned check. |
+| Explainability | Tree path only | Tree path plus SHAP: overall feature ranking and a per-login reason (PR #9) | Instructor asked for SHAP on 15 Dec. Top features: failures in 5 minutes, then firewall denials. |
+| Test coverage | Not measured | 94% with every open PR merged; lowest file 84% | Plan target is 80%. 105 tests pass, 1 fails (Marwan's latency size test). |
+| Aly's AI-use rows | "Pending" | Marked drafts written by Claude, for Aly to rewrite in his own words before merge | Aly asked for drafts to edit later. |
 
 ### Tue 22 Dec 2026, 15:28: dashboard look and critical severity
 
