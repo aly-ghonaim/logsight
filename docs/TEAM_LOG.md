@@ -6,7 +6,7 @@ How to read this file:
 
 ---
 
-## Current state (updated Tue 22 Dec 2026, 13:48)
+## Current state (updated Tue 22 Dec 2026, 13:55)
 
 | Checkpoint | Date |
 |---|---|
@@ -19,9 +19,9 @@ Open pull requests: #6 (this log), #7 (Marwan's work), #8 (hard cases), #9 (deci
 
 | Member | Module | Done | Left |
 |---|---|---|---|
-| M1 Aly Ghoneim | `schema.py`, `generators/`, `cli.py`, `tree_detector.py` | Generator hard cases (PR #8). Decision tree trained on seeds 1-3 and compared with R1+R2 on held-out seeds 101-103 (PR #9). Team log (PR #6). Pushed Marwan's work for him (PR #7). | Replace the "Pending" cells of his `ai_use_log.md` rows in #8 and #9 with his own words, and add a row for #6. Team agreement on `scikit-learn` (#9). Test coverage of at least 80% and the README setup section. SHAP explanations. Leave-one-scenario-out test. 3 papers, plus the decision-tree and explainable-AI sources. Ask the instructor what "a real firewall" means. |
-| M2 Abdallah Elbadrawy | `ingestion/`, `storage.py` | Loaders and storage merged (PR #4). | Round-trip test: alerts saved with their matched event IDs in `alert_events` load back intact. Edge cases: empty file, missing CSV columns, byte-order mark, invalid username. Save 50k events in a few seconds. 3 papers. |
-| M3 Abdullah Eissa | `rules.py`, `export.py` | R1 and R2 rules merged (PR #2). Presentation merged (PR #5). | `export_alerts_csv` in `export.py` (still a stub; the dashboard's export button in #7 needs it). Brief test 5: every alert's matched events exist. Write the two edge-case decisions (window boundary, two successes after one brute force) into the data dictionary. 3 papers. |
+| M1 Aly Ghoneim | `schema.py`, `generators/`, `cli.py`, `tree_detector.py` | Generator hard cases (PR #8). Decision tree trained on seeds 1-3 and compared with R1+R2 on held-out seeds 101-103 (PR #9). Team log (PR #6). Pushed Marwan's work for him (PR #7). | Replace the "Pending" cells of his `ai_use_log.md` rows in #8 and #9 with his own words, and add a row for #6. Team agreement on `scikit-learn` (#9). Test coverage of at least 80% and the README setup section. SHAP explanations. Leave-one-scenario-out test. 3 papers, plus the decision-tree and explainable-AI sources. Agree with the team what the Fortinet firewall work is and who owns it (see below). |
+| M2 Badrawy | `ingestion/`, `storage.py` | Loaders and storage merged (PR #4). | Round-trip test: alerts saved with their matched event IDs in `alert_events` load back intact. Edge cases: empty file, missing CSV columns, byte-order mark, invalid username. Save 50k events in a few seconds. 3 papers. |
+| M3 Eissa | `rules.py`, `export.py` | R1 and R2 rules merged (PR #2). Presentation merged (PR #5). | `export_alerts_csv` in `export.py` (still a stub; the dashboard's export button in #7 needs it). Brief test 5: every alert's matched events exist. Write the two edge-case decisions (window boundary, two successes after one brute force) into the data dictionary. 3 papers. |
 | M4 Marwan Rasim Ali | `evaluation.py`, `dashboard/` | Scoring (`score`, `metrics`) merged (PR #3). Dashboard with tests; `sweep`, `final_run`, `measure_latency`, `explain_errors`; `docs/experiment_log.md` (protocol, no runs yet); draft experiments section; `docs/related_work.md` with 3 drafted papers. All in PR #7 (written 14 Dec, handed to Aly, pushed by Aly under Marwan's name). 86 tests pass on `main` plus #7. | Replace the two "Pending" cells of his `ai_use_log.md` row in #7 with his own words. Read the 3 papers and rewrite the notes in his own words (none is ticked as read). Latency sizes: with the hard cases (#8) every dataset has 1,135 fixed records, so the 1,000-record latency dataset can't be built and `test_latency_datasets_are_close_to_the_requested_size` fails once #7 and #8 are both merged; start `LATENCY_SIZES` at 2,000 or loosen the test for the smallest size. Run the sweep, final and latency runs and record them in `docs/experiment_log.md` (due Thu 24 Dec). |
 
 "Left" lists what is not on GitHub yet. Work on someone's own laptop that has not been pushed does not show here.
@@ -30,11 +30,18 @@ Team-wide open items:
 - References: 0 of 12 papers read and on `main`. Marwan's 3 drafts (Axelsson 2000; Arp et al. 2022; Alahmadi et al. 2022) are in PR #7, not yet read. Now due by the code freeze, Mon 28 Dec. Each entry: title, authors, year, DOI, two sentences in your own words, and only papers you opened and read.
 - New reference topic with no owner yet: decision trees for intrusion detection, and SHAP / explainable AI. Proposed owner: Aly.
 - Agree on the new dependencies: `scikit-learn` (in `requirements.txt` in PR #9) and `shap` (planned).
-- Instructor asked for "a firewall implementation"; the brief bans production blocking. Confirm with the instructor what she means before any code.
+- Firewall: the instructor's "firewall implementation" means a real Fortinet (FortiGate) firewall. Not decided yet: what we build and who owns it. The brief and `CLAUDE.md` still ban blocking and remediation, so the work stays read-only (for example, reading FortiGate log lines that use RFC 5737 addresses) unless the instructor allows more in writing.
 
 ---
 
 ## Change log
+
+### Tue 22 Dec 2026, 13:55: member names and the firewall question
+
+| What changed | From | To | Why |
+|---|---|---|---|
+| Member names in the current-state table | Abdallah Elbadrawy, Abdullah Eissa | Badrawy, Eissa | The two first names are too alike; the team uses the family names. Older entries below keep the old names. |
+| Firewall question | Open: what does "a real firewall" mean? | A real Fortinet (FortiGate) firewall; what we build and the owner still to agree | Clarified on 22 Dec. Blocking and remediation stay out of scope. |
 
 ### Tue 22 Dec 2026, 13:48: hard cases, decision tree and Marwan's work pushed
 
