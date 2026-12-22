@@ -32,6 +32,7 @@ chartCategoricalColors = ["#4A8FD8", "#9DB8D6"]  # firewall, ssh_auth (data stay
 redColor = "#F0525A"                # reserved for severity and errors
 orangeColor = "#F29A3A"
 yellowColor = "#E8C547"
+violetColor = "#D946A8"             # critical severity
 
 [theme.sidebar]
 backgroundColor = "#0F151D"

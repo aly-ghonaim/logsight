@@ -24,11 +24,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from logsight import export, storage  # noqa: E402
 
 LABEL = "indicator requiring analyst review"
-SEVERITIES = ["high", "medium", "low"]
+SEVERITIES = ["critical", "high", "medium", "low"]
 # One colour per severity, the same three as .streamlit/config.toml. Hex codes colour the
 # table cells; the names are Streamlit's markdown colours for the same three.
-SEVERITY_COLOURS = {"high": "#F0525A", "medium": "#F29A3A", "low": "#E8C547"}
-SEVERITY_NAMES = {"high": "red", "medium": "orange", "low": "yellow"}
+SEVERITY_COLOURS = {"critical": "#D946A8", "high": "#F0525A", "medium": "#F29A3A", "low": "#E8C547"}
+SEVERITY_NAMES = {"critical": "violet", "high": "red", "medium": "orange", "low": "yellow"}
 BUCKETS = {  # shown name -> (pandas frequency, chart time unit, 24-hour axis labels)
     "minute": ("min", "yearmonthdatehoursminutes", "%H:%M"),
     "hour": ("h", "yearmonthdatehours", "%d %b %H:00"),
@@ -118,7 +118,7 @@ def severity_style(value: str) -> str:
 
 
 def severity_counts(alerts: list) -> dict:
-    counts = {"high": 0, "medium": 0, "low": 0}
+    counts = {"critical": 0, "high": 0, "medium": 0, "low": 0}
     for alert in alerts:
         counts[alert.severity] += 1
     return counts
@@ -181,12 +181,13 @@ def show_totals(events: list, alerts: list) -> None:
     counts = severity_counts(alerts)
     with st.container(border=True):
         st.markdown("**Key indicators**")
-        columns = st.columns(5)
+        columns = st.columns(6)
         columns[0].metric("**EVENTS**", len(events))
         columns[1].metric("**ALERTS**", len(alerts))
-        columns[2].metric(":red[**HIGH**]", counts["high"])
-        columns[3].metric(":orange[**MEDIUM**]", counts["medium"])
-        columns[4].metric(":yellow[**LOW**]", counts["low"])
+        columns[2].metric(":violet[**CRITICAL**]", counts["critical"])
+        columns[3].metric(":red[**HIGH**]", counts["high"])
+        columns[4].metric(":orange[**MEDIUM**]", counts["medium"])
+        columns[5].metric(":yellow[**LOW**]", counts["low"])
 
 
 def show_volume(events: list) -> None:
