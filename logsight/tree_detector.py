@@ -22,6 +22,8 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
+import shap
 from sklearn.tree import DecisionTreeClassifier, export_text
 
 from logsight import evaluation
@@ -258,6 +260,33 @@ def leave_one_out(train_seeds: list[int], test_seeds: list[int], work_dir: Path,
     return rows
 
 
+def shap_values(tree: DecisionTreeClassifier, rows: list[list[int]]):
+    """SHAP value of every feature for every login, towards the 'attack' class (1).
+    A positive value means that feature pushed the login towards being flagged."""
+    explanation = shap.TreeExplainer(tree)(np.array(rows))
+    return explanation.values[:, :, 1]  # shape: (logins, features, classes) -> attack class only
+
+
+def shap_importance(tree: DecisionTreeClassifier, rows: list[list[int]]) -> list[tuple[str, float]]:
+    """Which features matter most overall: mean absolute SHAP value per feature, largest first."""
+    values = shap_values(tree, rows)
+    ranking = []
+    for column, name in enumerate(FEATURES):
+        ranking.append((name, float(np.abs(values[:, column]).mean())))
+    ranking.sort(key=lambda item: item[1], reverse=True)
+    return ranking
+
+
+def shap_reason(tree: DecisionTreeClassifier, row: list[int], top: int = 2) -> str:
+    """Why one login was scored as it was: the features that pushed it most, with their values."""
+    values = shap_values(tree, [row])[0]
+    order = sorted(range(len(FEATURES)), key=lambda column: abs(values[column]), reverse=True)
+    parts = []
+    for column in order[:top]:
+        parts.append(f"{FEATURES[column]}={row[column]} ({values[column]:+.2f})")
+    return "SHAP: " + ", ".join(parts)
+
+
 def format_table(rows: list[dict]) -> str:
     lines = ["detector  seed   TP  FP  FN  precision  recall    F1  seconds"]
     for row in rows:
@@ -267,6 +296,20 @@ def format_table(rows: list[dict]) -> str:
 
 
 def main() -> None:
+    if sys.argv[1:] == ["shap"]:
+        with tempfile.TemporaryDirectory() as folder:
+            tree = train(TRAIN_SEEDS, Path(folder), 720)
+            rows = []
+            for seed in TEST_SEEDS:
+                rows += feature_rows(build_candidates(read_logs(generate(seed, Path(folder) / f"test{seed}", 720))))
+        print(f"SHAP feature importance on held-out seeds {TEST_SEEDS} (mean |SHAP| towards 'attack'):")
+        for name, value in shap_importance(tree, rows):
+            print(f"  {name:<28}{value:.3f}")
+        flagged = [row for row in rows if tree.predict(np.array([row]))[0] == 1]
+        print(f"Examples, 3 of {len(flagged)} flagged logins:")
+        for row in flagged[:3]:
+            print("  " + shap_reason(tree, row))
+        return
     if sys.argv[1:] == ["loso"]:
         with tempfile.TemporaryDirectory() as folder:
             rows = leave_one_out(TRAIN_SEEDS, TEST_SEEDS, Path(folder))

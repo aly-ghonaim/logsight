@@ -121,3 +121,24 @@ def test_leave_one_out_reports_the_baseline_and_each_attack_scenario(tmp_path):
     for row in rows:
         assert 0.0 <= row["recall"] <= 1.0
         assert 0.0 <= row["f1"] <= 1.0
+
+
+def test_shap_importance_ranks_every_feature_once(tmp_path):
+    from logsight.tree_detector import feature_rows, read_logs, shap_importance, train
+    from logsight.generators.generate import generate
+    tree = train([1], tmp_path, 50)
+    rows = feature_rows(build_candidates(read_logs(generate(101, tmp_path / "test", 50))))
+    ranking = shap_importance(tree, rows)
+    assert sorted(name for name, _ in ranking) == sorted(FEATURES)
+    values = [value for _, value in ranking]
+    assert values == sorted(values, reverse=True) and min(values) >= 0
+
+
+def test_shap_reason_names_the_features_that_pushed_towards_attack(tmp_path):
+    from logsight.tree_detector import feature_rows, read_logs, shap_reason, train
+    from logsight.generators.generate import generate
+    tree = train([1], tmp_path, 50)
+    rows = feature_rows(build_candidates(read_logs(generate(101, tmp_path / "test", 50))))
+    reason = shap_reason(tree, rows[0])
+    assert reason.startswith("SHAP: ")
+    assert any(name in reason for name in FEATURES)
