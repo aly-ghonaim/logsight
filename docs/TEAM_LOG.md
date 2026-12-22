@@ -6,34 +6,46 @@ How to read this file:
 
 ---
 
-## Current state (updated Tue 22 Dec 2026, 10:48)
+## Current state (updated Tue 22 Dec 2026, 13:48)
 
 | Checkpoint | Date |
 |---|---|
-| Feature freeze | Sun 20 Dec |
 | Experiments and results | Thu 24 Dec |
-| Code freeze | Mon 28 Dec |
+| Code freeze (features and code; the 20 Dec feature freeze was merged into it) | Mon 28 Dec |
 | Team submission target | Thu 31 Dec |
 | Final deadline (still "proposed") | Fri 1 Jan 2027, 23:59 |
 
+Open pull requests: #6 (this log), #7 (Marwan's work), #8 (hard cases), #9 (decision tree, stacked on #8). Suggested merge order: #7, #8, #9. Each adds a row to `docs/ai_use_log.md`, so they conflict there: keep every row.
+
 | Member | Module | Done | Left |
 |---|---|---|---|
-| M1 Aly Ghoneim | `schema.py`, `generators/`, `cli.py`, `tree_detector.py` | Generator hard cases (committed locally on `m1/hard-cases`). Decision tree trained on seeds 1-3 and compared with R1+R2 on held-out seeds 101-103 (on `m1/decision-tree`, not committed). Team log (PR #6, open). | Add `ai_use_log.md` lines; push `m1/hard-cases` and `m1/decision-tree` and open their PRs. Test coverage of at least 80% and the README setup section (plan, 16-20 Dec). SHAP explanations. Leave-one-scenario-out test. 3 papers, plus the decision-tree and explainable-AI sources. Ask the instructor what "a real firewall" means. |
+| M1 Aly Ghoneim | `schema.py`, `generators/`, `cli.py`, `tree_detector.py` | Generator hard cases (PR #8). Decision tree trained on seeds 1-3 and compared with R1+R2 on held-out seeds 101-103 (PR #9). Team log (PR #6). Pushed Marwan's work for him (PR #7). | Replace the "Pending" cells of his `ai_use_log.md` rows in #8 and #9 with his own words, and add a row for #6. Team agreement on `scikit-learn` (#9). Test coverage of at least 80% and the README setup section. SHAP explanations. Leave-one-scenario-out test. 3 papers, plus the decision-tree and explainable-AI sources. Ask the instructor what "a real firewall" means. |
 | M2 Abdallah Elbadrawy | `ingestion/`, `storage.py` | Loaders and storage merged (PR #4). | Round-trip test: alerts saved with their matched event IDs in `alert_events` load back intact. Edge cases: empty file, missing CSV columns, byte-order mark, invalid username. Save 50k events in a few seconds. 3 papers. |
-| M3 Abdullah Eissa | `rules.py`, `export.py` | R1 and R2 rules merged (PR #2). Presentation merged (PR #5). | `export_alerts_csv` in `export.py` (still a stub; the dashboard's export button needs it before the freeze). Brief test 5: every alert's matched events exist. Write the two edge-case decisions (window boundary, two successes after one brute force) into the data dictionary. 3 papers. |
-| M4 Marwan Rasim Ali | `evaluation.py`, `dashboard/` | Scoring (`score`, `metrics`) merged (PR #3). Written but not pushed (zip dated 14 Dec): dashboard with tests; `sweep`, `final_run`, `measure_latency`, `explain_errors`; `docs/experiment_log.md` (protocol, no runs yet); draft experiments section; `docs/related_work.md` with 3 drafted papers. With current `main`, 86 tests pass. | Push the zipped work as a PR (experiments on 24 Dec depend on it). Read the 3 papers and rewrite the notes in his own words (the file says they were drafted with Claude; none is ticked as read). `tests/test_evaluation.py` line 96 expects exactly 40 attacks; change it to count the attacks, or it fails once `m1/hard-cases` is merged. Run the sweep, final and latency runs and record them in `docs/experiment_log.md`. |
+| M3 Abdullah Eissa | `rules.py`, `export.py` | R1 and R2 rules merged (PR #2). Presentation merged (PR #5). | `export_alerts_csv` in `export.py` (still a stub; the dashboard's export button in #7 needs it). Brief test 5: every alert's matched events exist. Write the two edge-case decisions (window boundary, two successes after one brute force) into the data dictionary. 3 papers. |
+| M4 Marwan Rasim Ali | `evaluation.py`, `dashboard/` | Scoring (`score`, `metrics`) merged (PR #3). Dashboard with tests; `sweep`, `final_run`, `measure_latency`, `explain_errors`; `docs/experiment_log.md` (protocol, no runs yet); draft experiments section; `docs/related_work.md` with 3 drafted papers. All in PR #7 (written 14 Dec, handed to Aly, pushed by Aly under Marwan's name). 86 tests pass on `main` plus #7. | Replace the two "Pending" cells of his `ai_use_log.md` row in #7 with his own words. Read the 3 papers and rewrite the notes in his own words (none is ticked as read). Latency sizes: with the hard cases (#8) every dataset has 1,135 fixed records, so the 1,000-record latency dataset can't be built and `test_latency_datasets_are_close_to_the_requested_size` fails once #7 and #8 are both merged; start `LATENCY_SIZES` at 2,000 or loosen the test for the smallest size. Run the sweep, final and latency runs and record them in `docs/experiment_log.md` (due Thu 24 Dec). |
 
 "Left" lists what is not on GitHub yet. Work on someone's own laptop that has not been pushed does not show here.
 
 Team-wide open items:
-- References: 0 of 12 papers on GitHub. Marwan has 3 drafted but not yet read (Axelsson 2000; Arp et al. 2022; Alahmadi et al. 2022), in his unpushed work. Due 20 Dec. Each entry: title, authors, year, DOI, two sentences in your own words, and only papers you opened and read.
+- References: 0 of 12 papers read and on `main`. Marwan's 3 drafts (Axelsson 2000; Arp et al. 2022; Alahmadi et al. 2022) are in PR #7, not yet read. Now due by the code freeze, Mon 28 Dec. Each entry: title, authors, year, DOI, two sentences in your own words, and only papers you opened and read.
 - New reference topic with no owner yet: decision trees for intrusion detection, and SHAP / explainable AI. Proposed owner: Aly.
-- Agree on the new dependencies: `scikit-learn` (added to `requirements.txt` on `m1/decision-tree`) and `shap` (planned).
+- Agree on the new dependencies: `scikit-learn` (in `requirements.txt` in PR #9) and `shap` (planned).
 - Instructor asked for "a firewall implementation"; the brief bans production blocking. Confirm with the instructor what she means before any code.
 
 ---
 
 ## Change log
+
+### Tue 22 Dec 2026, 13:48: hard cases, decision tree and Marwan's work pushed
+
+| What changed | From | To | Why |
+|---|---|---|---|
+| Feature freeze | Sun 20 Dec | Merged into the code freeze, Mon 28 Dec | Team decision: one freeze date. Work due on 20 Dec (export, papers) now falls on 28 Dec. |
+| Marwan's work | Zip dated 14 Dec, not on GitHub | PR #7, commit authored by Marwan, pushed by Aly | Marwan handed his files to Aly instead of pushing them himself. |
+| Aly's hard cases and decision tree | Local only (`m1/hard-cases` committed, `m1/decision-tree` uncommitted) | PR #8 and PR #9 (stacked on #8), both rebased onto `main` | Pushed so the team can review them and so the 24 Dec experiments run on the same generator. |
+| `ai_use_log.md` | No rows for this work | One row per PR (#7, #8, #9) with "Pending" in the student's-words column | Each student writes that column himself before his PR is merged. |
+| Marwan's "Left" | Push the work; fix the hard-coded 40 in `tests/test_evaluation.py` | Both removed; new item: latency dataset sizes | Pushed in #7. The 40 fix in #8 merges cleanly onto his test. Merging #7 with #8 showed a new clash: 1,135 fixed records per dataset, so no 1,000-record latency dataset. |
+| Tests | 72 on `m1/decision-tree`; 86 on `main` plus Marwan's zip | #7, #8 and #9 merged together: 98 pass, 1 fails (the latency size test) | Checked by merging all three in a scratch copy before pushing. |
 
 ### Tue 22 Dec 2026, 10:48: Marwan's unpushed work
 
