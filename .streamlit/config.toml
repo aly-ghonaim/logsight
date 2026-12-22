@@ -1,0 +1,39 @@
+# LogSight dashboard look: a dark analyst console. Streamlit reads this file when
+# `streamlit run` is started from the repository folder. Settings only, no code.
+# Fonts are installed system fonts, so the dashboard stays fully offline.
+
+[browser]
+gatherUsageStats = false  # no network calls
+
+[client]
+toolbarMode = "viewer"  # hide Streamlit's Deploy button
+
+[theme]
+base = "dark"
+primaryColor = "#3DD6C6"            # LogSight signal teal: focus, selection, active filters
+backgroundColor = "#0B1016"         # console background
+secondaryBackgroundColor = "#141C25"  # inputs, panels, code blocks
+textColor = "#D5DEE8"
+borderColor = "#243241"
+showWidgetBorder = true
+baseRadius = "4px"                  # squared-off, like an operations tool
+font = "'Segoe UI', system-ui, sans-serif"
+codeFont = "'Cascadia Mono', Consolas, monospace"  # raw log lines
+codeFontWeight = 400
+baseFontSize = 14
+headingFontWeights = [650, 600]
+headingFontSizes = ["1.75rem", "1.25rem", "1.05rem"]
+metricValueFontSize = "1.9rem"
+linkColor = "#3DD6C6"
+codeBackgroundColor = "#0F151C"
+dataframeHeaderBackgroundColor = "#18222D"
+dataframeBorderColor = "#243241"
+chartCategoricalColors = ["#4A8FD8", "#9DB8D6"]  # firewall, ssh_auth (data stays calm; teal is for focus)
+redColor = "#F0525A"                # reserved for severity and errors
+orangeColor = "#F29A3A"
+yellowColor = "#E8C547"
+
+[theme.sidebar]
+backgroundColor = "#0F151D"
+secondaryBackgroundColor = "#18222D"
+borderColor = "#243241"
