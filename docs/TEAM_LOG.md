@@ -6,7 +6,7 @@ How to read this file:
 
 ---
 
-## Current state (updated Tue 22 Dec 2026, 15:05)
+## Current state (updated Tue 22 Dec 2026, 15:28)
 
 | Checkpoint | Date |
 |---|---|
@@ -15,14 +15,14 @@ How to read this file:
 | Team submission target | Thu 31 Dec |
 | Final deadline (still "proposed") | Fri 1 Jan 2027, 23:59 |
 
-Open pull requests: #6 (this log), #7 (Marwan's work), #8 (hard cases), #9 (decision tree, stacked on #8), #10 (README setup), #11 (Badrawy's fixed SQL). Suggested merge order: #7, #8, #9, #10, #11. Each adds a row to `docs/ai_use_log.md`, so they conflict there: keep every row.
+Open pull requests: #6 (this log), #7 (Marwan's work), #8 (hard cases), #9 (decision tree, stacked on #8), #10 (README setup), #11 (Badrawy's fixed SQL), #12 (dashboard look and layout, stacked on #7), #13 (critical severity band). Suggested merge order: #7, #12, #8, #9, #10, #11, #13. #13 must come after #12: the dashboard in #7 alone crashes on a critical alert. Each PR adds a row to `docs/ai_use_log.md`, so they conflict there: keep every row.
 
 | Member | Module | Done | Left |
 |---|---|---|---|
-| M1 Aly Ghoneim | `schema.py`, `generators/`, `cli.py`, `tree_detector.py` | Generator hard cases (PR #8). Decision tree trained on seeds 1-3 and compared with R1+R2 on held-out seeds 101-103, plus a leave-one-scenario-out test: leaving any attack type out of training drops the tree's recall from 0.83 to 0.57-0.68 (PR #9). README setup and usage section (PR #10). Team log (PR #6). Pushed Marwan's work for him (PR #7). Approved `scikit-learn`. | Replace the "Pending" cells of his `ai_use_log.md` rows in #8, #9 and #10 with his own words, and add a row for #6. Merge the open PRs once the rows are filled. Set up the Fortinet firewall on his laptop and give Badrawy its logs (synthetic traffic with RFC 5737 addresses only). On hold until the libraries are approved: SHAP explanations (`shap`) and measuring test coverage (`pytest-cov`). 3 papers, plus the decision-tree and explainable-AI sources. |
+| M1 Aly Ghoneim | `schema.py`, `generators/`, `cli.py`, `tree_detector.py` | Generator hard cases (PR #8). Decision tree trained on seeds 1-3 and compared with R1+R2 on held-out seeds 101-103, plus a leave-one-scenario-out test: leaving any attack type out of training drops the tree's recall from 0.83 to 0.57-0.68 (PR #9). README setup and usage section (PR #10). Dashboard look: dark analyst theme, a colour per severity and a Splunk-style panel layout (PR #12, on Marwan's dashboard). Critical severity band, 80 or above (PR #13). Team log (PR #6). Pushed Marwan's work for him (PR #7). Approved `scikit-learn`. | Replace the "Pending" cells of his `ai_use_log.md` rows in #8, #9, #10, #12 and #13 with his own words, and add a row for #6. Merge the open PRs once the rows are filled. Set up the Fortinet firewall on his laptop and give Badrawy its logs (synthetic traffic with RFC 5737 addresses only). On hold until the libraries are approved: SHAP explanations (`shap`) and measuring test coverage (`pytest-cov`). 3 papers, plus the decision-tree and explainable-AI sources. |
 | M2 Badrawy | `ingestion/`, `storage.py` | Loaders and storage merged (PR #4). SQL in `storage.py` is fixed text with a test that blocks f-string SQL (PR #11, sent to Aly 22 Dec, pushed by Aly under Badrawy's name). | Round-trip test: alerts saved with their matched event IDs in `alert_events` load back intact. Edge cases: empty file, missing CSV columns, byte-order mark, invalid username. Save 50k events in a few seconds. Code for the Fortinet firewall, using the logs from Aly's laptop (exact scope to agree with Aly). 3 papers. |
-| M3 Eissa | `rules.py`, `export.py` | R1 and R2 rules merged (PR #2). Presentation merged (PR #5). | `export_alerts_csv` in `export.py` (still a stub; the dashboard's export button in #7 needs it). Brief test 5: every alert's matched events exist. Write the two edge-case decisions (window boundary, two successes after one brute force) into the data dictionary. 3 papers. |
-| M4 Marwan Rasim Ali | `evaluation.py`, `dashboard/` | Scoring (`score`, `metrics`) merged (PR #3). Dashboard with tests; `sweep`, `final_run`, `measure_latency`, `explain_errors`; `docs/experiment_log.md` (protocol, no runs yet); draft experiments section; `docs/related_work.md` with 3 drafted papers. All in PR #7 (written 14 Dec, handed to Aly, pushed by Aly under Marwan's name). 86 tests pass on `main` plus #7. | Replace the two "Pending" cells of his `ai_use_log.md` row in #7 with his own words. Read the 3 papers and rewrite the notes in his own words (none is ticked as read). Latency sizes: with the hard cases (#8) every dataset has 1,135 fixed records, so the 1,000-record latency dataset can't be built and `test_latency_datasets_are_close_to_the_requested_size` fails once #7 and #8 are both merged; start `LATENCY_SIZES` at 2,000 or loosen the test for the smallest size. Run the sweep, final and latency runs and record them in `docs/experiment_log.md` (due Thu 24 Dec). |
+| M3 Eissa | `rules.py`, `export.py` | R1 and R2 rules merged (PR #2). Presentation merged (PR #5). | Review PR #13 (critical band in his `rules.py`: `CRITICAL_FROM = 80`) and be able to explain it. `export_alerts_csv` in `export.py` (still a stub; the dashboard's export button in #7 needs it). Brief test 5: every alert's matched events exist. Write the two edge-case decisions (window boundary, two successes after one brute force) into the data dictionary. 3 papers. |
+| M4 Marwan Rasim Ali | `evaluation.py`, `dashboard/` | Scoring (`score`, `metrics`) merged (PR #3). Dashboard with tests; `sweep`, `final_run`, `measure_latency`, `explain_errors`; `docs/experiment_log.md` (protocol, no runs yet); draft experiments section; `docs/related_work.md` with 3 drafted papers. All in PR #7 (written 14 Dec, handed to Aly, pushed by Aly under Marwan's name). 86 tests pass on `main` plus #7. | Read PR #12 before his viva: it changes his `app.py` (severity colours, filter bar on top, panel layout, critical level) and adds `.streamlit/config.toml`. Replace the two "Pending" cells of his `ai_use_log.md` row in #7 with his own words. Read the 3 papers and rewrite the notes in his own words (none is ticked as read). Latency sizes: with the hard cases (#8) every dataset has 1,135 fixed records, so the 1,000-record latency dataset can't be built and `test_latency_datasets_are_close_to_the_requested_size` fails once #7 and #8 are both merged; start `LATENCY_SIZES` at 2,000 or loosen the test for the smallest size. Run the sweep, final and latency runs and record them in `docs/experiment_log.md` (due Thu 24 Dec). |
 
 "Left" lists what is not on GitHub yet. Work on someone's own laptop that has not been pushed does not show here.
 
@@ -35,6 +35,15 @@ Team-wide open items:
 ---
 
 ## Change log
+
+### Tue 22 Dec 2026, 15:28: dashboard look and critical severity
+
+| What changed | From | To | Why |
+|---|---|---|---|
+| Dashboard look | Default Streamlit, light, filters in a sidebar | Dark analyst theme, one colour per severity (filled cells), filter bar on top, key-indicator strip, alerts beside the chart (PR #12, stacked on #7) | Aly asked for a professional SIEM look in the style of Splunk. Settings file plus layout changes; 87 tests pass. |
+| Severity bands | low <40, medium 40-59, high 60+ | low <40, medium 40-59, high 60-79, critical 80+ (PR #13) | Aly's decision. With the rules alone, critical needs R1 at full strength and R2 on the same login. Tree alerts use the same bands. |
+| Merge order | #7, #8, #9, #10, #11 | #7, #12, #8, #9, #10, #11, #13 | The dashboard in #7 alone would crash on a critical alert; #12 handles it. #12 and #13 together: 88 tests pass. |
+| Reviews needed | n/a | Eissa reviews #13 (his `rules.py`); Marwan reads #12 (his `app.py`) | Both change code the owner must explain in his viva. |
 
 ### Tue 22 Dec 2026, 15:05: Badrawy's fixed-SQL change
 
