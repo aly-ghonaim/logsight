@@ -16,6 +16,7 @@ learn our generator, not attacker behaviour.
 Labels: only evaluation.read_attacks opens ground_truth.csv, and only for the
 training seeds. Detection never sees labels.
 """
+import sys
 import tempfile
 import time
 from dataclasses import dataclass
@@ -45,6 +46,10 @@ NO_FAILURE = LOOK_BACK_S  # "seconds since last failure" when there was none in 
 MAX_DEPTH = 4            # shallow enough to read the whole tree out loud
 TRAIN_SEEDS = [1, 2, 3]
 TEST_SEEDS = [101, 102, 103]
+# Attack types the generator injects. Leaving one out of training shows whether the
+# tree learned attacker behaviour or only the attack types it was shown.
+ATTACK_SCENARIOS = ["attack_brute_force", "attack_denied_then_login",
+                    "attack_slow_brute_force", "attack_distributed_brute_force"]
 
 
 @dataclass(frozen=True)
@@ -196,11 +201,11 @@ def read_logs(folder: Path) -> list[Event]:
     return ssh_events + firewall_events
 
 
-def train(seeds: list[int], work_dir: Path, benign_count: int) -> DecisionTreeClassifier:
+def train(seeds: list[int], work_dir: Path, benign_count: int, skip=()) -> DecisionTreeClassifier:
     candidates = []
     labels = []
     for seed in seeds:
-        folder = generate(seed, work_dir / f"seed{seed}", benign_count)
+        folder = generate(seed, work_dir / f"seed{seed}", benign_count, skip)
         seed_candidates = build_candidates(read_logs(folder))
         candidates += seed_candidates
         labels += labels_for(seed_candidates, evaluation.read_attacks(folder / "ground_truth.csv"))
@@ -208,9 +213,10 @@ def train(seeds: list[int], work_dir: Path, benign_count: int) -> DecisionTreeCl
 
 
 def compare(train_seeds: list[int], test_seeds: list[int], work_dir: Path,
-            benign_count: int = 720) -> tuple[DecisionTreeClassifier, list[dict]]:
-    """Train on train_seeds, then score R1+R2 and the tree on each test seed."""
-    tree = train(train_seeds, work_dir, benign_count)
+            benign_count: int = 720, skip=()) -> tuple[DecisionTreeClassifier, list[dict]]:
+    """Train on train_seeds, then score R1+R2 and the tree on each test seed.
+    skip leaves scenarios out of the training data only; test data is always complete."""
+    tree = train(train_seeds, work_dir, benign_count, skip)
     rows = []
     for seed in test_seeds:
         folder = generate(seed, work_dir / f"seed{seed}", benign_count)
@@ -232,6 +238,26 @@ def compare(train_seeds: list[int], test_seeds: list[int], work_dir: Path,
     return tree, rows
 
 
+def leave_one_out(train_seeds: list[int], test_seeds: list[int], work_dir: Path,
+                  benign_count: int = 720) -> list[dict]:
+    """Train once with every scenario, then once without each attack scenario, and
+    report the tree's mean recall and F1 on the complete test seeds. A big recall drop
+    means the tree only catches attack types it has already seen."""
+    rows = []
+    for left_out in ["none"] + ATTACK_SCENARIOS:
+        skip = () if left_out == "none" else (left_out,)
+        _tree, scored = compare(train_seeds, test_seeds, work_dir, benign_count, skip)
+        recalls = []
+        f1s = []
+        for row in scored:
+            if row["detector"] == "DT":
+                recalls.append(row["recall"])
+                f1s.append(row["f1"])
+        rows.append({"left_out": left_out, "recall": sum(recalls) / len(recalls),
+                     "f1": sum(f1s) / len(f1s)})
+    return rows
+
+
 def format_table(rows: list[dict]) -> str:
     lines = ["detector  seed   TP  FP  FN  precision  recall    F1  seconds"]
     for row in rows:
@@ -241,6 +267,15 @@ def format_table(rows: list[dict]) -> str:
 
 
 def main() -> None:
+    if sys.argv[1:] == ["loso"]:
+        with tempfile.TemporaryDirectory() as folder:
+            rows = leave_one_out(TRAIN_SEEDS, TEST_SEEDS, Path(folder))
+        print(f"Leave one scenario out: trained on seeds {TRAIN_SEEDS} without it, "
+              f"tested on complete seeds {TEST_SEEDS}. DT means:")
+        print("left out                          recall    F1")
+        for row in rows:
+            print(f"{row['left_out']:<32}{row['recall']:>8.2f}{row['f1']:>6.2f}")
+        return
     with tempfile.TemporaryDirectory() as folder:
         tree, rows = compare(TRAIN_SEEDS, TEST_SEEDS, Path(folder))
     print(f"Decision tree trained on seeds {TRAIN_SEEDS}:")

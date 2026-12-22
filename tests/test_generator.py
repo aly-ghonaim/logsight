@@ -158,3 +158,10 @@ def test_shared_ip_case_is_a_benign_denial_then_benign_login(tmp_path):
     logins = ssh_rows(folder, "benign_shared_ip")
     assert denied_ips and logins
     assert all(ok and ip in denied_ips for _, _, ok, ip in logins)
+
+
+def test_skipped_scenarios_are_left_out(tmp_path):
+    folder = generate(seed=1, out_dir=tmp_path, skip={"attack_slow_brute_force"})
+    scenarios = {r["scenario"] for r in read_truth(folder)}
+    assert "attack_slow_brute_force" not in scenarios
+    assert {"attack_brute_force", "attack_distributed_brute_force"} <= scenarios

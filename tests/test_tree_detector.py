@@ -1,6 +1,16 @@
 """Tests for the decision-tree detector and its comparison with R1/R2."""
 from logsight.schema import EventAction
-from logsight.tree_detector import FEATURES, NO_FAILURE, build_candidates, compare, detect, fit_tree, labels_for
+from logsight.tree_detector import (
+    ATTACK_SCENARIOS,
+    FEATURES,
+    NO_FAILURE,
+    build_candidates,
+    compare,
+    detect,
+    fit_tree,
+    labels_for,
+    leave_one_out,
+)
 from tests.fixtures import (
     FAIL,
     OK,
@@ -103,3 +113,11 @@ def test_compare_scores_both_detectors_on_each_test_seed(tmp_path):
     for row in rows:
         assert 0.0 <= row["precision"] <= 1.0
         assert row["seconds"] >= 0.0
+
+
+def test_leave_one_out_reports_the_baseline_and_each_attack_scenario(tmp_path):
+    rows = leave_one_out([1], [101], tmp_path, benign_count=50)
+    assert [row["left_out"] for row in rows] == ["none"] + ATTACK_SCENARIOS
+    for row in rows:
+        assert 0.0 <= row["recall"] <= 1.0
+        assert 0.0 <= row["f1"] <= 1.0
