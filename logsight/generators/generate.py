@@ -215,17 +215,25 @@ class Builder:
         return out_dir
 
 
-def generate(seed, out_dir, benign_count=720):
-    """Build one dataset. Returns the folder holding the three files."""
+def generate(seed, out_dir, benign_count=720, skip=()):
+    """Build one dataset. Returns the folder holding the three files.
+
+    skip names hostile or hard scenarios to leave out, for the decision tree's
+    leave-one-scenario-out test (train without an attack type, test on it).
+    """
     b = Builder(seed)
     for _ in range(benign_count):
         b.benign_normal()
     for _ in range(FORGOT_COUNT):
         b.benign_forgot_password()
     for name, count in HOSTILE_COUNTS.items():
+        if name in skip:
+            continue
         for _ in range(count):
             getattr(b, name)()
     for name, count in HARD_COUNTS.items():
+        if name in skip:
+            continue
         for _ in range(count):
             getattr(b, name)()
     return b.write(out_dir)
