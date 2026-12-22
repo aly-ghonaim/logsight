@@ -6,7 +6,7 @@ How to read this file:
 
 ---
 
-## Current state (updated Sat 19 Dec 2026, 13:01)
+## Current state (updated Tue 22 Dec 2026, 10:48)
 
 | Checkpoint | Date |
 |---|---|
@@ -21,12 +21,12 @@ How to read this file:
 | M1 Aly Ghoneim | `schema.py`, `generators/`, `cli.py`, `tree_detector.py` | Generator hard cases (committed locally on `m1/hard-cases`). Decision tree trained on seeds 1-3 and compared with R1+R2 on held-out seeds 101-103 (on `m1/decision-tree`, not committed). Team log (PR #6, open). | Add `ai_use_log.md` lines; push `m1/hard-cases` and `m1/decision-tree` and open their PRs. Test coverage of at least 80% and the README setup section (plan, 16-20 Dec). SHAP explanations. Leave-one-scenario-out test. 3 papers, plus the decision-tree and explainable-AI sources. Ask the instructor what "a real firewall" means. |
 | M2 Abdallah Elbadrawy | `ingestion/`, `storage.py` | Loaders and storage merged (PR #4). | Round-trip test: alerts saved with their matched event IDs in `alert_events` load back intact. Edge cases: empty file, missing CSV columns, byte-order mark, invalid username. Save 50k events in a few seconds. 3 papers. |
 | M3 Abdullah Eissa | `rules.py`, `export.py` | R1 and R2 rules merged (PR #2). Presentation merged (PR #5). | `export_alerts_csv` in `export.py` (still a stub; the dashboard's export button needs it before the freeze). Brief test 5: every alert's matched events exist. Write the two edge-case decisions (window boundary, two successes after one brute force) into the data dictionary. 3 papers. |
-| M4 Marwan Rasim Ali | `evaluation.py`, `dashboard/` | Scoring (`score`, `metrics`) merged (PR #3). | Dashboard, due 20 Dec (`dashboard/app.py` has only its docstring). `sweep` and `measure_latency` (still stubs; due 21-24 Dec). Create `docs/experiment_log.md`. 3 papers. |
+| M4 Marwan Rasim Ali | `evaluation.py`, `dashboard/` | Scoring (`score`, `metrics`) merged (PR #3). Written but not pushed (zip dated 14 Dec): dashboard with tests; `sweep`, `final_run`, `measure_latency`, `explain_errors`; `docs/experiment_log.md` (protocol, no runs yet); draft experiments section; `docs/related_work.md` with 3 drafted papers. With current `main`, 86 tests pass. | Push the zipped work as a PR (experiments on 24 Dec depend on it). Read the 3 papers and rewrite the notes in his own words (the file says they were drafted with Claude; none is ticked as read). `tests/test_evaluation.py` line 96 expects exactly 40 attacks; change it to count the attacks, or it fails once `m1/hard-cases` is merged. Run the sweep, final and latency runs and record them in `docs/experiment_log.md`. |
 
 "Left" lists what is not on GitHub yet. Work on someone's own laptop that has not been pushed does not show here.
 
 Team-wide open items:
-- References: 0 of 12 papers. `docs/related_work.md` does not exist yet; due 20 Dec. Each entry: title, authors, year, DOI, two sentences in your own words, and only papers you opened and read.
+- References: 0 of 12 papers on GitHub. Marwan has 3 drafted but not yet read (Axelsson 2000; Arp et al. 2022; Alahmadi et al. 2022), in his unpushed work. Due 20 Dec. Each entry: title, authors, year, DOI, two sentences in your own words, and only papers you opened and read.
 - New reference topic with no owner yet: decision trees for intrusion detection, and SHAP / explainable AI. Proposed owner: Aly.
 - Agree on the new dependencies: `scikit-learn` (added to `requirements.txt` on `m1/decision-tree`) and `shap` (planned).
 - Instructor asked for "a firewall implementation"; the brief bans production blocking. Confirm with the instructor what she means before any code.
@@ -34,6 +34,14 @@ Team-wide open items:
 ---
 
 ## Change log
+
+### Tue 22 Dec 2026, 10:48: Marwan's unpushed work
+
+| What changed | From | To | Why |
+|---|---|---|---|
+| Marwan's "Done" | Scoring merged (PR #3) | Same, plus the dashboard, `sweep`, `final_run`, `measure_latency`, the experiment log and a draft experiments section, written but not pushed | Found in his zip dated 14 Dec. With current `main` its 86 tests pass. |
+| Marwan's "Left" | Dashboard, `sweep` and `measure_latency` stubs, experiment log, 3 papers | Push the work as a PR; read and rewrite the 3 paper notes; fix the hard-coded 40 in `tests/test_evaluation.py`; record the three runs | Most of the code exists already; what's missing is getting it onto GitHub and the measured results. |
+| References | 0 of 12 | 0 of 12 on GitHub; 3 drafted by Marwan, not yet read | Drafts count only after he reads each paper and writes the note in his own words. |
 
 ### Sat 19 Dec 2026, 13:01: what is needed from whom before the feature freeze
 
