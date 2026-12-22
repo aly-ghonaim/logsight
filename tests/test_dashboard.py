@@ -178,3 +178,10 @@ def test_export_button_appears_once_the_exporter_works(database, monkeypatch):
                         lambda alerts, events, path: path.write_text("alert_id\n"))
     page.run()
     assert len(page.get("download_button")) == 1
+
+
+def test_each_severity_has_its_own_colour():
+    styles = [app.severity_style(level) for level in app.SEVERITIES]
+    assert all(style.startswith("background-color: #") for style in styles)
+    assert len(set(styles)) == 3  # high, medium and low never share a colour
+    assert app.severity_style("unknown") == ""

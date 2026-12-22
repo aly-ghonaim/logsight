@@ -25,6 +25,10 @@ from logsight import export, storage  # noqa: E402
 
 LABEL = "indicator requiring analyst review"
 SEVERITIES = ["high", "medium", "low"]
+# One colour per severity, the same three as .streamlit/config.toml. Hex codes colour the
+# table cells; the names are Streamlit's markdown colours for the same three.
+SEVERITY_COLOURS = {"high": "#F0525A", "medium": "#F29A3A", "low": "#E8C547"}
+SEVERITY_NAMES = {"high": "red", "medium": "orange", "low": "yellow"}
 BUCKETS = {  # shown name -> (pandas frequency, chart time unit, 24-hour axis labels)
     "minute": ("min", "yearmonthdatehoursminutes", "%H:%M"),
     "hour": ("h", "yearmonthdatehours", "%d %b %H:00"),
@@ -105,6 +109,14 @@ def alert_rows(alerts: list, lookup: dict) -> list:
     return rows
 
 
+def severity_style(value: str) -> str:
+    """CSS for a severity cell: filled with its colour, dark text on top."""
+    colour = SEVERITY_COLOURS.get(value)
+    if colour is None:
+        return ""
+    return f"background-color: {colour}; color: #0B1016; font-weight: 600"
+
+
 def severity_counts(alerts: list) -> dict:
     counts = {"high": 0, "medium": 0, "low": 0}
     for alert in alerts:
@@ -169,9 +181,9 @@ def show_totals(events: list, alerts: list) -> None:
     columns = st.columns(5)
     columns[0].metric("Events", len(events))
     columns[1].metric("Alerts", len(alerts))
-    columns[2].metric("High", counts["high"])
-    columns[3].metric("Medium", counts["medium"])
-    columns[4].metric("Low", counts["low"])
+    columns[2].metric(":red[High]", counts["high"])
+    columns[3].metric(":orange[Medium]", counts["medium"])
+    columns[4].metric(":yellow[Low]", counts["low"])
 
 
 def show_volume(events: list) -> None:
@@ -200,7 +212,9 @@ def show_volume(events: list) -> None:
 
 def show_evidence(alert, lookup: dict) -> None:
     """Brief test 5: every alert shows the original records that caused it."""
-    st.subheader(f"Evidence for this {alert.rule_id} alert ({alert.severity}, score {alert.severity_score})")
+    colour = SEVERITY_NAMES.get(alert.severity, "gray")  # severity comes from our rules, never from a log
+    st.subheader(f"Evidence for this {alert.rule_id} alert (:{colour}[{alert.severity}], "
+                 f"score {alert.severity_score})")
     st.info(f"This is an {LABEL}, not proof of compromise.")
     st.text(f"Alert id: {alert.alert_id}")
     st.text(alert.reason)
@@ -241,7 +255,8 @@ def show_alerts(events: list, alerts: list) -> None:
         return
 
     st.caption(f"{len(shown)} of {len(alerts)} alerts. Click a row to see its original records.")
-    clicked = st.dataframe(alert_rows(shown, lookup), hide_index=True,
+    table = pd.DataFrame(alert_rows(shown, lookup)).style.map(severity_style, subset=["severity"])
+    clicked = st.dataframe(table, hide_index=True,
                            on_select="rerun", selection_mode="single-row")
     show_evidence(shown[selected_index(clicked.selection.rows, len(shown))], lookup)
 
