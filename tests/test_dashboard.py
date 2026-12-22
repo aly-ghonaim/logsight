@@ -127,7 +127,7 @@ def database(tmp_path, monkeypatch):
 
 def open_page(database_path):
     page = AppTest.from_file(APP_FILE, default_timeout=30).run()
-    page.sidebar.text_input(key="db").set_value(str(database_path)).run()
+    page.text_input(key="db").set_value(str(database_path)).run()
     assert not page.exception
     return page
 
@@ -137,7 +137,7 @@ def test_every_alert_shows_its_supporting_records(database):
     page = open_page(database)
     lookup = app.events_by_id(sample_events())
     for alert in sample_alerts():
-        page.sidebar.text_input(key="search").set_value(alert.alert_id).run()
+        page.text_input(key="search").set_value(alert.alert_id).run()
         raw_lines = page.code[0].value.splitlines()
         assert raw_lines == [e.raw_record for e in app.evidence(alert, lookup)]
 

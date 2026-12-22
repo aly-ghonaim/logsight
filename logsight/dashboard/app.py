@@ -177,13 +177,16 @@ def export_bytes(alerts: list, events: list) -> bytes:
 # ---- page sections -----------------------------------------------------------
 
 def show_totals(events: list, alerts: list) -> None:
+    """The key-indicator strip across the top, as in Splunk."""
     counts = severity_counts(alerts)
-    columns = st.columns(5)
-    columns[0].metric("Events", len(events))
-    columns[1].metric("Alerts", len(alerts))
-    columns[2].metric(":red[High]", counts["high"])
-    columns[3].metric(":orange[Medium]", counts["medium"])
-    columns[4].metric(":yellow[Low]", counts["low"])
+    with st.container(border=True):
+        st.markdown("**Key indicators**")
+        columns = st.columns(5)
+        columns[0].metric("**EVENTS**", len(events))
+        columns[1].metric("**ALERTS**", len(alerts))
+        columns[2].metric(":red[**HIGH**]", counts["high"])
+        columns[3].metric(":orange[**MEDIUM**]", counts["medium"])
+        columns[4].metric(":yellow[**LOW**]", counts["low"])
 
 
 def show_volume(events: list) -> None:
@@ -237,35 +240,36 @@ def show_evidence(alert, lookup: dict) -> None:
     st.code("\n".join(raw_lines), language=None, wrap_lines=True)
 
 
-def show_alerts(events: list, alerts: list) -> None:
+def show_filters(columns: list, alerts: list) -> tuple:
+    """Severity, rule and search boxes in the filter bar. Returns what the analyst picked."""
+    rule_ids = sorted({alert.rule_id for alert in alerts})
+    severities = columns[0].multiselect("Severity", SEVERITIES, default=SEVERITIES)
+    rules = columns[1].multiselect("Rule", rule_ids, default=rule_ids)
+    text = columns[2].text_input("Search alerts and evidence", key="search")
+    return severities, rules, text
+
+
+def show_alerts(events: list, alerts: list, shown: list, lookup: dict):
+    """The alerts panel. Returns the alert to show evidence for, or None."""
     st.subheader("Alerts")
     if not alerts:
         st.info("No alerts in this database.")
-        return
-
-    rule_ids = sorted({alert.rule_id for alert in alerts})
-    severities = st.sidebar.multiselect("Severity", SEVERITIES, default=SEVERITIES)
-    rules = st.sidebar.multiselect("Rule", rule_ids, default=rule_ids)
-    text = st.sidebar.text_input("Search alerts and evidence", key="search")
-
-    lookup = events_by_id(events)
-    shown = filter_alerts(alerts, lookup, severities, rules, text)
+        return None
     if not shown:
         st.info("No alerts match these filters.")
-        return
+        return None
 
     st.caption(f"{len(shown)} of {len(alerts)} alerts. Click a row to see its original records.")
     table = pd.DataFrame(alert_rows(shown, lookup)).style.map(severity_style, subset=["severity"])
     clicked = st.dataframe(table, hide_index=True,
                            on_select="rerun", selection_mode="single-row")
-    show_evidence(shown[selected_index(clicked.selection.rows, len(shown))], lookup)
 
     try:
         data = export_bytes(shown, events)
+        st.download_button("Export the alerts shown (CSV)", data, "logsight_alerts.csv", "text/csv")
     except NotImplementedError:
         st.caption("CSV export is not available yet: export.py is not implemented.")
-        return
-    st.download_button("Export the alerts shown (CSV)", data, "logsight_alerts.csv", "text/csv")
+    return shown[selected_index(clicked.selection.rows, len(shown))]
 
 
 def show_quality(quality: dict) -> None:
@@ -288,7 +292,10 @@ def main() -> None:
     st.title("LogSight")
     st.caption(f"Every alert is an {LABEL}, not proof of compromise.")
 
-    database = Path(st.sidebar.text_input("SQLite database", value="logsight.db", key="db"))
+    # Filter bar across the top (Splunk style). The other boxes are filled in once the data loads.
+    with st.container(border=True):
+        bar = st.columns([2, 1.4, 1, 2])
+    database = Path(bar[0].text_input("SQLite database", value="logsight.db", key="db"))
     if not database.is_file():  # check first: opening a missing path would create an empty file
         st.info("No database at this path. Create one with:")
         st.code("python -m logsight.cli run --ssh SSH_LOG --firewall FIREWALL_CSV --db logsight.db")
@@ -305,10 +312,22 @@ def main() -> None:
         st.error(f"This file could not be read as a LogSight database: {error}")
         return
 
+    severities, rules, text = show_filters(bar[1:], alerts)
+    lookup = events_by_id(events)
+    shown = filter_alerts(alerts, lookup, severities, rules, text)
+
     show_totals(events, alerts)
-    show_volume(events)
-    show_alerts(events, alerts)
-    show_quality(quality)
+    # Panel grid: alerts beside the volume chart, then evidence and data quality full width.
+    left, right = st.columns([3, 2], gap="medium")
+    with left.container(border=True):
+        selected = show_alerts(events, alerts, shown, lookup)
+    with right.container(border=True):
+        show_volume(events)
+    if selected is not None:
+        with st.container(border=True):
+            show_evidence(selected, lookup)
+    with st.container(border=True):
+        show_quality(quality)
 
 
 if __name__ == "__main__":
