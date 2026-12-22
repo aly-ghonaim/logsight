@@ -73,7 +73,7 @@ class Alert:
 
     alert_id: str
     rule_id: str  # "R1" or "R2"
-    severity: str  # "low", "medium" or "high"
+    severity: str  # "low", "medium", "high" or "critical"
     severity_score: int
     detection_time: str  # timestamp of the event that completed the pattern
     reason: str
