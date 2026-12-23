@@ -88,3 +88,80 @@ def test_brute_force_attack_ends_with_a_success(tmp_path):
         last_line = ssh[max(numbers) - 1]
         assert "Accepted password" in last_line
         assert all("Failed password" in ssh[n - 1] for n in numbers if n != max(numbers))
+
+
+# ---- hard cases: realistic situations the rules are NOT expected to get right ----
+from datetime import datetime
+
+
+def ssh_rows(folder, scenario):
+    """[(attack_id, time, ok, ip)] for every SSH line of one scenario."""
+    ssh = read_lines(folder / "ssh_auth.log")
+    rows = []
+    for row in read_truth(folder):
+        if row["source_type"] == "ssh_auth" and row["scenario"] == scenario:
+            line = ssh[int(row["source_record_id"]) - 1]
+            when = datetime.strptime("2026 " + line[:15], "%Y %b %d %H:%M:%S")
+            ip = line.split(" from ")[1].split(" ")[0]
+            rows.append((row["attack_id"], when, "Accepted" in line, ip))
+    return rows
+
+
+def test_hard_case_scenarios_are_generated(tmp_path):
+    scenarios = {r["scenario"] for r in read_truth(generate(seed=1, out_dir=tmp_path))}
+    assert {"benign_many_typos", "benign_shared_ip",
+            "attack_slow_brute_force", "attack_distributed_brute_force"} <= scenarios
+
+
+def test_many_typos_user_fails_five_or_more_times_and_is_benign(tmp_path):
+    rows = ssh_rows(generate(seed=1, out_dir=tmp_path), "benign_many_typos")
+    by_ip = {}
+    for attack_id, _, ok, ip in rows:
+        assert attack_id == ""
+        by_ip.setdefault(ip, []).append(ok)
+    assert by_ip
+    for oks in by_ip.values():
+        assert oks.count(False) >= 5 and oks.count(True) == 1
+
+
+def test_slow_brute_force_spreads_failures_past_the_five_minute_window(tmp_path):
+    rows = ssh_rows(generate(seed=1, out_dir=tmp_path), "attack_slow_brute_force")
+    by_attack = {}
+    for attack_id, when, _, _ in rows:
+        by_attack.setdefault(attack_id, []).append(when)
+    assert by_attack
+    for times in by_attack.values():
+        assert (max(times) - min(times)).total_seconds() > 300
+
+
+def test_distributed_attack_uses_several_ips_none_reaching_five_failures(tmp_path):
+    rows = ssh_rows(generate(seed=1, out_dir=tmp_path), "attack_distributed_brute_force")
+    by_attack = {}
+    for attack_id, _, ok, ip in rows:
+        by_attack.setdefault(attack_id, {}).setdefault(ip, []).append(ok)
+    assert by_attack
+    for ips in by_attack.values():
+        assert len(ips) >= 3
+        assert all(oks.count(False) < 5 for oks in ips.values())
+
+
+def test_shared_ip_case_is_a_benign_denial_then_benign_login(tmp_path):
+    folder = generate(seed=1, out_dir=tmp_path)
+    fw = read_lines(folder / "firewall.csv")
+    denied_ips = set()
+    for row in read_truth(folder):
+        if row["source_type"] == "firewall" and row["scenario"] == "benign_shared_ip":
+            assert row["attack_id"] == ""
+            fields = fw[int(row["source_record_id"]) - 1].split(",")
+            assert fields[5] == "denied"
+            denied_ips.add(fields[1])
+    logins = ssh_rows(folder, "benign_shared_ip")
+    assert denied_ips and logins
+    assert all(ok and ip in denied_ips for _, _, ok, ip in logins)
+
+
+def test_skipped_scenarios_are_left_out(tmp_path):
+    folder = generate(seed=1, out_dir=tmp_path, skip={"attack_slow_brute_force"})
+    scenarios = {r["scenario"] for r in read_truth(folder)}
+    assert "attack_slow_brute_force" not in scenarios
+    assert {"attack_brute_force", "attack_distributed_brute_force"} <= scenarios
