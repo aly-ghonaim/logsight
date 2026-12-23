@@ -113,6 +113,7 @@ def test_compare_scores_both_detectors_on_each_test_seed(tmp_path):
     for row in rows:
         assert 0.0 <= row["precision"] <= 1.0
         assert row["seconds"] >= 0.0
+        assert 0.0 <= row["accuracy"] <= 1.0  # per login, see evaluation.login_level
 
 
 def test_leave_one_out_reports_the_baseline_and_each_attack_scenario(tmp_path):

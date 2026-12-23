@@ -21,7 +21,7 @@ from logsight.generators.generate import generate
 from logsight.ingestion.firewall_loader import load_firewall
 from logsight.ingestion.ssh_loader import load_ssh
 from logsight.rules import rule_brute_force, rule_denied_then_login, run_rules
-from logsight.schema import Alert, make_event_id
+from logsight.schema import Alert, EventAction, make_event_id
 from logsight.storage import save, save_alerts
 
 TUNING_SEEDS = [1, 2, 3]
@@ -95,6 +95,28 @@ def score(alerts: list[Alert], ground_truth_csv: Path) -> dict:
     attacks = read_attacks(ground_truth_csv)
     detected, false_alerts = match_alerts(alerts, attacks)
     return metrics(len(detected), len(false_alerts), len(attacks) - len(detected))
+
+
+def login_level(alerts: list[Alert], events: list, ground_truth_csv: Path) -> dict:
+    """Score every successful SSH login as attack or benign, so true negatives exist.
+
+    score() counts attacks, which has no true negatives and so no accuracy. Here each
+    login is one case: an attack login is the success line of an attack, and a login
+    is flagged when any alert's evidence contains it. Adds "tn" and "accuracy".
+    """
+    attack_events = set().union(*read_attacks(ground_truth_csv).values())
+    flagged = {event_id for alert in alerts for event_id in alert.matched_event_ids}
+    counts = {"tp": 0, "fp": 0, "fn": 0, "tn": 0}
+    for event in events:
+        if event.event_action != EventAction.LOGIN_SUCCESS:
+            continue
+        actual = event.event_id in attack_events
+        predicted = event.event_id in flagged
+        counts[("t" if actual == predicted else "f") + ("p" if predicted else "n")] += 1
+    result = metrics(counts["tp"], counts["fp"], counts["fn"])
+    result["tn"] = counts["tn"]
+    result["accuracy"] = divide(counts["tp"] + counts["tn"], sum(counts.values()))
+    return result
 
 
 def read_scenarios(ground_truth_csv: Path) -> dict:

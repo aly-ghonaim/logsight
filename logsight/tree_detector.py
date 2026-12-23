@@ -233,10 +233,10 @@ def compare(train_seeds: list[int], test_seeds: list[int], work_dir: Path,
         tree_alerts = detect(tree, events)
         tree_seconds = time.perf_counter() - started
 
-        rows.append({"detector": "R1+R2", "seed": seed, "seconds": rule_seconds,
-                     **evaluation.score(rule_alerts, truth)})
-        rows.append({"detector": "DT", "seed": seed, "seconds": tree_seconds,
-                     **evaluation.score(tree_alerts, truth)})
+        for name, alerts, seconds in (("R1+R2", rule_alerts, rule_seconds), ("DT", tree_alerts, tree_seconds)):
+            accuracy = evaluation.login_level(alerts, events, truth)["accuracy"]  # per login; score() has no TN
+            rows.append({"detector": name, "seed": seed, "seconds": seconds, "accuracy": accuracy,
+                         **evaluation.score(alerts, truth)})
     return tree, rows
 
 
@@ -288,10 +288,11 @@ def shap_reason(tree: DecisionTreeClassifier, row: list[int], top: int = 2) -> s
 
 
 def format_table(rows: list[dict]) -> str:
-    lines = ["detector  seed   TP  FP  FN  precision  recall    F1  seconds"]
+    lines = ["detector  seed   TP  FP  FN  precision  recall    F1  accuracy  seconds"]
     for row in rows:
         lines.append(f"{row['detector']:<8}{row['seed']:>6}{row['tp']:>5}{row['fp']:>4}{row['fn']:>4}"
-                     f"{row['precision']:>11.2f}{row['recall']:>8.2f}{row['f1']:>6.2f}{row['seconds']:>9.3f}")
+                     f"{row['precision']:>11.2f}{row['recall']:>8.2f}{row['f1']:>6.2f}{row['accuracy']:>10.2f}"
+                     f"{row['seconds']:>9.3f}")
     return "\n".join(lines)
 
 

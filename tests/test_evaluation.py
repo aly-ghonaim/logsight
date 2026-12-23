@@ -229,3 +229,27 @@ def test_latency_command_names_the_machine(monkeypatch, capsys):
     output = capsys.readouterr().out
     assert "CPUs, Python" in output
     assert "| 1000 | 990 | 0.500 | 0.400 | 0.600 |" in output
+
+
+def login(record_id, action="login_success"):
+    from logsight.schema import EventAction
+    return SimpleNamespace(event_id=f"ssh_auth:{record_id}", event_action=EventAction(action))
+
+
+def test_login_level_counts_every_successful_login(tmp_path):
+    truth = write_truth(tmp_path, TWO_ATTACKS)
+    # ssh 2 and 3 are the attacks' successes, ssh 4 and 5 are benign logins.
+    events = [login(1, "login_failed"), login(2), login(3), login(4), login(5)]
+    alerts = [alert("a1", ["ssh_auth:1", "ssh_auth:2"]), alert("a2", ["ssh_auth:4"])]
+    result = evaluation.login_level(alerts, events, truth)
+    assert (result["tp"], result["fp"], result["fn"], result["tn"]) == (1, 1, 1, 1)
+    assert result["accuracy"] == 0.5
+
+
+def test_a_silent_detector_still_gets_high_accuracy(tmp_path):
+    # 1 attack login among 10: saying "benign" every time is 90% accurate and useless.
+    truth = write_truth(tmp_path, [("ssh_auth", 1, "attack_brute_force", "A001")])
+    events = [login(n) for n in range(1, 11)]
+    result = evaluation.login_level([], events, truth)
+    assert result["accuracy"] == 0.9
+    assert result["recall"] == 0.0
