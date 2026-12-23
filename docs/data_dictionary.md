@@ -116,7 +116,8 @@ Points are added, then banded.
 | R2, each denial beyond D | +5, capped at +15 |
 | R1 and R2 both fire on the same `login_success` event | +20 on **each** of the two alerts (they stay separate alerts) |
 
-Bands: **low** below 40, **medium** 40 to 59, **high** 60 or above.
+Bands: **low** below 40, **medium** 40 to 59, **high** 60 to 79, **critical** 80 or above.
+With the rules alone, critical needs R1 at full strength (+20) and R2 on the same login (+20): 40 + 20 + 20 = 80.
 
 `DT` alerts score the percentage of attack logins in the tree leaf they reach (50 to 100), banded the same way.
 
