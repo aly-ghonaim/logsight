@@ -30,7 +30,7 @@ in the same PR.
 | `username` | text | yes | Exactly as logged (case preserved). Null for firewall events. Rules compare case-insensitively. |
 | `src_ip` | text | yes | Source IP, validated with Python's `ipaddress` module. |
 | `dst_ip` | text | yes | Destination IP. Null for SSH (not in the log line). |
-| `src_port` | integer | yes | Client port. SSH only. |
+| `src_port` | integer | yes | Client port. SSH and FortiGate. Null for the firewall CSV. |
 | `dst_port` | integer | yes | Destination port. Firewall only. SSH is not given 22 because the log does not say it. |
 | `host` | text | yes | Server name from the syslog line. Null for firewall (visibility gap, reported in the quality summary). |
 | `auth_method` | text | yes | `password` or `publickey`. SSH only. |
@@ -70,6 +70,25 @@ Header: `timestamp,src_ip,dst_ip,dst_port,protocol,action,bytes_sent,bytes_recei
 | `src_ip`, `dst_ip`, `dst_port` | same-named fields |
 | `action` (`allowed` / `denied`) | `event_action` |
 | `protocol`, `bytes_sent`, `bytes_received` | `extra` |
+
+### Source C: FortiGate traffic log
+
+One record per line, as `key=value` pairs. `load_firewall` recognises this format by itself, so the command line does not change. `source_type` is `firewall`, the same as Source B.
+
+Example: `date=2026-11-24 time=16:20:30 eventtime=1795530030000000000 tz="+0200" logid="0000000013" type="traffic" srcip=192.0.2.45 srcport=51230 dstip=203.0.113.10 dstport=22 proto=6 action="deny" sentbyte=0 rcvdbyte=0`
+
+| FortiGate key | Maps to |
+|---|---|
+| `eventtime` | `timestamp_utc` (it is already UTC). If it is missing: `date`, `time` and `tz` together. |
+| `srcip`, `srcport`, `dstip`, `dstport` | `src_ip`, `src_port`, `dst_ip`, `dst_port` |
+| `action` = `deny` | `event_action=denied` |
+| `action` = `accept`, `start`, `close`, `timeout`, `client-rst`, `server-rst` | `event_action=allowed`: the policy let the session through |
+| `action` = `dns`, `ip-conn` | No event, one issue. They report a failed lookup or connection, not a policy decision. |
+| `proto`, `sentbyte`, `rcvdbyte`, `devname`, `policyid`, `action` | `extra` |
+
+- Only `type="traffic"` lines become events. Other log types give one issue.
+- `date` and `time` alone are the firewall's local time. Without `eventtime` or `tz` the time is stored as null and flagged.
+- Written from Fortinet's log message reference and tested on hand-written lines. Not tested yet on a log from a real FortiGate.
 
 ## 4. Lines that cannot become events
 
