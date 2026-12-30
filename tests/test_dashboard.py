@@ -80,7 +80,7 @@ def test_alert_table_names_user_ip_and_evidence_count():
 
 
 def test_severity_counts():
-    assert app.severity_counts(sample_alerts()) == {"high": 1, "medium": 1, "low": 1}
+    assert app.severity_counts(sample_alerts()) == {"critical": 0, "high": 1, "medium": 1, "low": 1}
 
 
 def test_volume_counts_per_minute_and_keeps_quiet_minutes():
@@ -127,7 +127,7 @@ def database(tmp_path, monkeypatch):
 
 def open_page(database_path):
     page = AppTest.from_file(APP_FILE, default_timeout=30).run()
-    page.sidebar.text_input(key="db").set_value(str(database_path)).run()
+    page.text_input(key="db").set_value(str(database_path)).run()
     assert not page.exception
     return page
 
@@ -137,7 +137,7 @@ def test_every_alert_shows_its_supporting_records(database):
     page = open_page(database)
     lookup = app.events_by_id(sample_events())
     for alert in sample_alerts():
-        page.sidebar.text_input(key="search").set_value(alert.alert_id).run()
+        page.text_input(key="search").set_value(alert.alert_id).run()
         raw_lines = page.code[0].value.splitlines()
         assert raw_lines == [e.raw_record for e in app.evidence(alert, lookup)]
 
@@ -178,3 +178,11 @@ def test_export_button_appears_once_the_exporter_works(database, monkeypatch):
                         lambda alerts, events, path: path.write_text("alert_id\n"))
     page.run()
     assert len(page.get("download_button")) == 1
+
+
+def test_each_severity_has_its_own_colour():
+    styles = [app.severity_style(level) for level in app.SEVERITIES]
+    assert all(style.startswith("background-color: #") for style in styles)
+    assert app.SEVERITIES == ["critical", "high", "medium", "low"]
+    assert len(set(styles)) == 4  # no two severities share a colour
+    assert app.severity_style("unknown") == ""
