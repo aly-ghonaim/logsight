@@ -1,10 +1,9 @@
 # LogSight user guide
 
-LogSight reads an SSH authentication log and a firewall log, stores them in one SQLite file,
-checks them with two detection rules, and prints a data-quality summary and the alerts with the
-original log lines behind them. It runs fully offline.
+LogSight reads an SSH log and a firewall log, checks them with two rules, and prints the alerts
+with the log lines behind them. It works offline.
 
-Every alert is an **indicator requiring analyst review**, not proof of compromise.
+An alert is an **indicator requiring analyst review**. It does not prove an attack happened.
 
 ## 1. Install (Windows)
 
@@ -63,7 +62,7 @@ visibility_limits: ['firewall records have no host', 'SSH records have no destin
 | `events_created` | Lines turned into events and stored. |
 | `lines_skipped` | Lines with no event, because the action could not be worked out. |
 | `issues` | Problems by field and type. An event with an issue is still stored, but if a required field is missing the rules skip it. |
-| `visibility_limits` | What the sources cannot show at all. |
+| `visibility_limits` | Information the logs do not contain. |
 
 Issue types:
 
@@ -76,20 +75,18 @@ Issue types:
 | `dst_port invalid` | Port is not a number | `ssh` |
 | `<column> missing` | Value or whole column absent in the CSV | file without `dst_ip` |
 
-If many lines are skipped or many fields are invalid, check that the input files are in the
-formats below before trusting the alerts.
+If many lines are skipped, check the file formats in section 6 first.
 
 ## 5. Reading the alerts
 
-After the summary, each alert shows its severity and score, the rule (`R1` or `R2`), the
-detection time (the time of the successful login in the log, not the time you ran the program),
-a plain-English reason, and the original log lines that caused it, each with its event ID.
+Each alert shows its severity and score, the rule, the time of the successful login, the reason,
+and the log lines that caused it.
 
-- **R1:** several failed logins for one user from one IP within a short window, followed by a
+- **R1:** at least 5 failed password logins for one user from one IP in 5 minutes, then a
   successful login.
-- **R2:** firewall denials from an IP, followed by a successful SSH login from the same IP.
+- **R2:** the firewall denied an IP, then the same IP logged in over SSH within 10 minutes.
 
-The thresholds and severity points are in `docs/data_dictionary.md` sections 7 and 8.
+The severity points are in `docs/data_dictionary.md` section 8.
 
 ### Dashboard
 

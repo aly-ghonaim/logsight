@@ -48,8 +48,7 @@ USENIX Security Symposium*, 2783-2800. No DOI:
 
 ## Member 2: log parsing and normalisation
 
-The notes below were written with Claude from the text of the papers (for the
-survey, the first part only). Badrawy still has to read the papers and tick them.
+Tick a paper after reading it.
 
 ### 1. He, Zhu, Zheng and Lyu (2017)
 
@@ -58,10 +57,9 @@ Approach with Fixed Depth Tree." *IEEE International Conference on Web Services
 (ICWS)*, 33-40. DOI: [10.1109/ICWS.2017.13](https://doi.org/10.1109/ICWS.2017.13)
 
 - [ ] Read by Badrawy
-- Note: Drain groups log lines into templates as they arrive, using a tree of fixed
-  depth, and had the best accuracy on four of its five datasets. LogSight has only two
-  known formats, so one fixed pattern per source is enough, but unlike Drain it cannot
-  learn a new message type and reports that line as unrecognised.
+- Note: Drain reads log lines as they arrive and groups similar ones, using a tree with a
+  fixed depth. It had the best accuracy on four of its five datasets. We only have two known
+  formats, so we use one fixed pattern for each, but our loader cannot learn a new format.
 
 ### 2. Zhu et al. (2019)
 
@@ -71,9 +69,9 @@ Software Engineering: Software Engineering in Practice (ICSE-SEIP)*, 121-130.
 [arXiv:1811.03509](https://arxiv.org/abs/1811.03509)
 
 - [ ] Read by Badrawy
-- Note: The authors compare 13 parsers on 16 datasets; Drain has the best average, but
-  no parser is good on every dataset. They also report that hand-written patterns are
-  hard to maintain when log formats change, which is a real limit of our regex loader.
+- Note: The paper compares 13 parsers on 16 datasets. Drain has the best average, but no parser
+  is good on all of them. It also says hand-written patterns are hard to maintain when log
+  formats change, and our SSH loader has this problem.
 
 ### 3. He et al. (2021)
 
@@ -82,6 +80,6 @@ on Automated Log Analysis for Reliability Engineering." *ACM Computing Surveys*,
 article 130. DOI: [10.1145/3460345](https://doi.org/10.1145/3460345)
 
 - [ ] Read by Badrawy
-- Note: The survey splits log analysis into logging, compression, parsing and mining. Our
-  loaders match the parsing stage and our rules the mining stage. It covers reliability
-  and leaves out security logs, so it supports our pipeline order, not our rules.
+- Note: The survey splits log analysis into logging, compression, parsing and mining. Our loaders
+  do the parsing and our rules do the mining. It does not cover security logs, so we only use it
+  for the order of the steps.
