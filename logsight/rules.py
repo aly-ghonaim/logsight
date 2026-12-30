@@ -21,6 +21,7 @@ POINTS_PER_EXTRA_EVENT = 5
 BOTH_RULES_BONUS = 20
 MEDIUM_FROM = 40
 HIGH_FROM = 60
+CRITICAL_FROM = 80  # only R1 at full strength with R2 on the same login reaches this
 
 
 def rule_brute_force(events: list[Event], n: int = 5, window_s: int = 300) -> list[Alert]:
@@ -148,6 +149,8 @@ def extra_points(extra_events: int, cap: int) -> int:
 
 
 def severity_band(score: int) -> str:
+    if score >= CRITICAL_FROM:
+        return "critical"
     if score >= HIGH_FROM:
         return "high"
     if score >= MEDIUM_FROM:
