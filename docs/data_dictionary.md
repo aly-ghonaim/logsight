@@ -100,6 +100,7 @@ The quality summary reports: lines read, events created, lines skipped, issue co
 |---|---|---|---|
 | Brute force then success | `R1` | A `login_success` is preceded by at least N `login_failed` events (password only) for the same `(username, src_ip)`, within a sliding window W ending at the success. | N=5, W=300 s |
 | Denied then login | `R2` | A `login_success` from `src_ip` is preceded within W2 by at least D firewall `denied` events from the same `src_ip`. The denial must come first. Any destination port counts. | D=1, W2=600 s |
+| Decision tree (benchmark) | `DT` | A `login_success` whose behaviour features (counts and timings of failures and denials in the hour before it; list in `logsight/tree_detector.py`) reach a leaf where at least half of the training logins were attacks. Trained on seeds 1 to 3 only. Never sees usernames, IPs or ports. | max depth 4 |
 
 Known limits (go in the paper): R1 misses a success from a different IP than the failures. R1 cannot tell a forgetful user from an attacker below the threshold. R2 produces false positives behind NAT or shared egress IPs.
 
@@ -116,6 +117,8 @@ Points are added, then banded.
 | R1 and R2 both fire on the same `login_success` event | +20 on **each** of the two alerts (they stay separate alerts) |
 
 Bands: **low** below 40, **medium** 40 to 59, **high** 60 or above.
+
+`DT` alerts score the percentage of attack logins in the tree leaf they reach (50 to 100), banded the same way.
 
 ## 9. Ground truth (kept apart from the data the SIEM reads)
 

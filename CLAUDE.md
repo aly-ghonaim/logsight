@@ -34,6 +34,7 @@ on the code they own. Code the student cannot explain costs marks.
 - IP addresses only from RFC 5737 ranges: 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24.
 - Fully offline: no network calls, no scanning, no malware, no blocking or remediation.
 - Only `evaluation.py` may read `ground_truth.csv`. Detection code never sees labels.
+  The decision tree gets training labels only through `evaluation.read_attacks`, and only for training seeds 1 to 3.
 - Alerts are "indicators requiring analyst review", never proof of compromise.
 
 ## Workflow
