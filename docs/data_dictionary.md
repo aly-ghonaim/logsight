@@ -124,9 +124,20 @@ File: `ground_truth.csv`, written by the generator into `data/generated/`. The d
 | Column | Meaning |
 |---|---|
 | `source_type`, `source_record_id` | Join key to `event_id`. |
-| `scenario` | `benign_normal`, `benign_forgot_password`, `near_miss_no_success`, `near_miss_outside_window`, `near_miss_denied_outside_window`, `attack_brute_force`, `attack_denied_then_login`. |
+| `scenario` | `benign_normal`, `benign_forgot_password`, `near_miss_no_success`, `near_miss_outside_window`, `near_miss_denied_outside_window`, `attack_brute_force`, `attack_denied_then_login`, and the hard cases below. |
 | `attack_id` | Empty for benign and near-miss rows. One ID per injected attack sequence. |
 
 Scoring is per attack (see `docs/experiment_log.md` when created). An attack is detected if at least one alert's matched events overlap it. An alert overlapping no attack is a false positive.
 
 Seeds: tune on 1 to 3. Report final results only from held-out seeds 101 to 103.
+
+**Hard cases.** Without these, every attack is obvious and every benign case is clearly benign, so any correct implementation scores 100% by construction. These cases are realistic situations the two rules are not designed to handle, so the evaluation measures real misses and false positives. Ten of each per dataset:
+
+| Scenario | Label | What happens | Expected effect |
+|---|---|---|---|
+| `benign_many_typos` | benign | A real user fails 5-6 times in quick succession, then logs in | R1 fires: false positive |
+| `benign_shared_ip` | benign | Office behind one NAT address: one machine is denied on port 23/445/3389, a colleague logs in from the same address 1-8 minutes later | R2 fires: false positive |
+| `attack_slow_brute_force` | attack | 6-8 failures 45-90 s apart, then success | Fewer than 5 failures fall inside 300 s: R1 usually misses |
+| `attack_distributed_brute_force` | attack | 3-4 addresses each guess 2-4 times at one account; the last one gets in | No (user, IP) pair reaches 5: R1 misses |
+
+The mix of hard cases is our choice, so the headline precision and recall depend on it. Report the per-scenario breakdown alongside them.
