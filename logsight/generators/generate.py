@@ -37,6 +37,15 @@ HOSTILE_COUNTS = {
 }
 FORGOT_COUNT = 100  # benign users who mistype their password 1-3 times
 
+# Hard cases: realistic situations the rules are NOT expected to get right, so the
+# evaluation measures real false positives and misses instead of a guaranteed 100%.
+HARD_COUNTS = {
+    "benign_many_typos": 10,               # R1 fires on an innocent user -> false positive
+    "benign_shared_ip": 10,                # R2 fires on a shared office IP -> false positive
+    "attack_slow_brute_force": 10,         # failures spread past 300 s -> R1 often misses
+    "attack_distributed_brute_force": 10,  # guesses split across IPs -> R1 misses
+}
+
 
 class Builder:
     """Collects events from all scenarios, then writes sorted files."""
@@ -140,6 +149,49 @@ class Builder:
         later = t + timedelta(seconds=self.rng.randint(70, 500))
         self.ssh(later, True, self.rng.choice(TARGET_USERS), ip, "attack_denied_then_login", attack)
 
+    # ---- hard cases ------------------------------------------------------------
+    def benign_many_typos(self):
+        # A real user with caps lock on: 5-6 quick failures, then in. Looks exactly like R1.
+        ip = self.benign_ips.pop()
+        user = self.rng.choice(BENIGN_USERS)
+        last = self.failures(self.start_time(), self.rng.randint(5, 6), user, ip,
+                             "benign_many_typos", "", (5, 20))
+        self.ssh(last + timedelta(seconds=self.rng.randint(5, 20)), True, user, ip,
+                 "benign_many_typos")
+
+    def benign_shared_ip(self):
+        # Office behind one NAT address: one machine hits a blocked port, a colleague
+        # then logs in normally from the same address. Looks exactly like R2.
+        ip = self.benign_ips.pop()
+        t = self.start_time()
+        self.firewall(t, ip, self.rng.choice([23, 445, 3389]), "denied", "benign_shared_ip")
+        later = t + timedelta(seconds=self.rng.randint(60, 500))
+        self.ssh(later, True, self.rng.choice(BENIGN_USERS), ip, "benign_shared_ip")
+
+    def attack_slow_brute_force(self):
+        # A patient attacker guesses every 45-90 s to stay under rate limits, so only
+        # some of the failures land inside R1's 300 s window.
+        ip = self.hostile_ips.pop()
+        user = self.rng.choice(TARGET_USERS)
+        attack = self.next_attack_id()
+        last = self.failures(self.start_time(), self.rng.randint(6, 8), user, ip,
+                             "attack_slow_brute_force", attack, (45, 90))
+        self.ssh(last + timedelta(seconds=self.rng.randint(45, 90)), True, user, ip,
+                 "attack_slow_brute_force", attack)
+
+    def attack_distributed_brute_force(self):
+        # A botnet splits the guesses over 3-4 addresses (2-4 failures each), so no
+        # single (user, IP) pair reaches R1's threshold of 5.
+        user = self.rng.choice(TARGET_USERS)
+        attack = self.next_attack_id()
+        when = self.start_time()
+        ips = [self.hostile_ips.pop() for _ in range(self.rng.randint(3, 4))]
+        for ip in ips:
+            when = self.failures(when, self.rng.randint(2, 4), user, ip,
+                                 "attack_distributed_brute_force", attack, (2, 6))
+            when = when + timedelta(seconds=self.rng.randint(2, 6))
+        self.ssh(when, True, user, ips[-1], "attack_distributed_brute_force", attack)
+
     # ---- output ----------------------------------------------------------------
     def write(self, out_dir):
         out_dir = Path(out_dir)
@@ -163,14 +215,25 @@ class Builder:
         return out_dir
 
 
-def generate(seed, out_dir, benign_count=720):
-    """Build one dataset. Returns the folder holding the three files."""
+def generate(seed, out_dir, benign_count=720, skip=()):
+    """Build one dataset. Returns the folder holding the three files.
+
+    skip names hostile or hard scenarios to leave out, for the decision tree's
+    leave-one-scenario-out test (train without an attack type, test on it).
+    """
     b = Builder(seed)
     for _ in range(benign_count):
         b.benign_normal()
     for _ in range(FORGOT_COUNT):
         b.benign_forgot_password()
     for name, count in HOSTILE_COUNTS.items():
+        if name in skip:
+            continue
+        for _ in range(count):
+            getattr(b, name)()
+    for name, count in HARD_COUNTS.items():
+        if name in skip:
+            continue
         for _ in range(count):
             getattr(b, name)()
     return b.write(out_dir)

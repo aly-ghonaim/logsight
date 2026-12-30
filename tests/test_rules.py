@@ -198,3 +198,9 @@ def test_reasons_name_the_evidence_and_ask_for_review():
     for alert in (r1, r2):
         assert "14:22:30Z" in alert.reason
         assert alert.reason.endswith("indicator requiring analyst review.")
+
+
+def test_severity_bands_include_critical():
+    from logsight.rules import severity_band
+    assert [severity_band(s) for s in (39, 40, 59, 60, 79, 80, 100)] == [
+        "low", "medium", "medium", "high", "high", "critical", "critical"]

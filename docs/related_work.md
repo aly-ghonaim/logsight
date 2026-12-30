@@ -1,0 +1,47 @@
+# Related work
+
+Three peer-reviewed sources per member. Open and read a paper before citing it,
+then replace the draft note with two sentences in your own words.
+
+## Member 4: evaluating detection systems, and SOC analyst workflow
+
+The draft notes below were written with Claude from summaries of the papers.
+They are not yet in Marwan's words.
+
+### 1. Axelsson (2000)
+
+Stefan Axelsson. "The base-rate fallacy and the difficulty of intrusion detection."
+*ACM Transactions on Information and System Security*, 3(3), 186-205.
+DOI: [10.1145/357830.357849](https://doi.org/10.1145/357830.357849)
+
+- [ ] Read by Marwan
+- Draft note: Real intrusions are rare, so even a small false alarm rate means
+  most alarms are false. That is why LogSight reports precision as well as
+  recall, and why a score on data full of attacks flatters a detector.
+
+### 2. Arp et al. (2022)
+
+Daniel Arp, Erwin Quiring, Feargus Pendlebury, Alexander Warnecke, Fabio
+Pierazzi, Christian Wressnegger, Lorenzo Cavallaro, Konrad Rieck. "Dos and
+Don'ts of Machine Learning in Computer Security." *31st USENIX Security
+Symposium*, 3971-3988. No DOI:
+[USENIX page](https://www.usenix.org/conference/usenixsecurity22/presentation/arp)
+
+- [ ] Read by Marwan
+- Draft note: The authors describe ten pitfalls, including choosing thresholds on
+  the test set and evaluating only in a lab. LogSight uses no machine learning,
+  but the first is why we tune on seeds 1-3 and test once on 101-103, and the
+  second is a limitation we have to state.
+
+### 3. Alahmadi, Axon and Martinovic (2022)
+
+Bushra A. Alahmadi, Louise Axon, Ivan Martinovic. "99% False Positives: A
+Qualitative Study of SOC Analysts' Perspectives on Security Alarms." *31st
+USENIX Security Symposium*, 2783-2800. No DOI:
+[USENIX page](https://www.usenix.org/conference/usenixsecurity22/presentation/alahmadi)
+
+- [ ] Read by Marwan
+- Draft note: SOC practitioners reported that many "false positives" are real
+  triggers with a legitimate explanation, and that good alarms must be
+  explainable and carry context. Our dashboard shows each alert's reason and
+  original records to support that check.
