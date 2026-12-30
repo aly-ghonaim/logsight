@@ -28,7 +28,7 @@ TUNING_SEEDS = [1, 2, 3]
 HELD_OUT_SEEDS = [101, 102, 103]
 SWEEP_N = list(range(3, 11))  # N = 3 to 10 failures
 SWEEP_W = [minutes * 60 for minutes in range(1, 16)]  # W = 1 to 15 minutes, in seconds
-LATENCY_SIZES = [1000, 10000, 50000]
+LATENCY_SIZES = [2000, 10000, 50000]  # the hard cases add 1,135 fixed records, so 1,000 cannot be built
 LATENCY_RUNS = 5
 
 

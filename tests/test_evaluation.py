@@ -185,7 +185,7 @@ def test_latency_is_the_median_of_five_runs(monkeypatch):
 
 
 def test_latency_datasets_are_close_to_the_requested_size(tmp_path):
-    for size in (1000, 10000):
+    for size in (2000, 10000):
         folder = evaluation.make_dataset(size, tmp_path / str(size))
         ssh_lines = len((folder / "ssh_auth.log").read_text().splitlines())
         firewall_rows = len((folder / "firewall.csv").read_text().splitlines()) - 1
