@@ -206,3 +206,12 @@ brute force and two benign look-alikes. They are built to fool fixed thresholds,
 | 50000 | 49986 | 5.466 | 4.764 | 6.955 |
 
 - Smallest size is 2,000 records, not 1,000: the hard cases add 1,135 fixed records.
+
+## Run 4: real FortiGate lab (31 Dec 2026)
+
+- Date: Thu 31 Dec 2026
+- Setup, logs and answer key: `data/lab/README.md` (FortiGate-VM 7.4.14, Kali SSH server, Windows attacker, RFC 5737 addresses, no internet)
+- Command: `python -m logsight.cli run --ssh data/lab/ssh_lab.log --firewall data/lab/fortigate_lab.log --db lab.db`
+- Result: R1 at 15:16:01Z (score 45) and R2 at 15:28:49Z (score 45), both matching the answer key; no alert on the clean login at 15:12:07Z. 2 of 2 attacks found, 0 false alerts.
+- Limits: one hand-made capture with two attacks. It shows the loaders and rules work on real FortiGate and OpenSSH logs; it is not a benchmark.
+

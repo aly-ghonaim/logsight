@@ -161,3 +161,15 @@ def test_username_with_a_space_is_unrecognised(tmp_path):
     events, issues = load_ssh(log)
     assert events == []
     assert [(i.field, i.problem) for i in issues] == [("line", "unrecognised")]
+
+
+def test_ssh_newer_openssh_logs_as_sshd_session(tmp_path):
+    # OpenSSH 9.8+ (Kali 2025 in the FortiGate lab) names the process sshd-session.
+    log = tmp_path / "ssh.log"
+    log.write_text(
+        "Dec 31 15:15:42 kali sshd-session[5738]: Failed password for kali from 198.51.100.1 port 42975 ssh2\n"
+        "Dec 31 15:16:01 kali sshd-session[5967]: Accepted password for kali from 198.51.100.1 port 54755 ssh2\n"
+    )
+    events, issues = load_ssh(log)
+    assert [e.event_action for e in events] == [EventAction.LOGIN_FAILED, EventAction.LOGIN_SUCCESS]
+    assert issues == []

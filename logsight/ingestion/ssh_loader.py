@@ -21,7 +21,7 @@ MONTHS = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6,
 # The only two messages we understand. Anything else is "unrecognised" (section 4).
 # Groups: pid, Failed/Accepted, method, "invalid user " (optional), username, ip, port.
 MESSAGE = re.compile(
-    r"sshd\[(\d+)\]: (Failed|Accepted) (password|publickey) for (invalid user )?(\S+)"
+    r"sshd(?:-session)?\[(\d+)\]: (Failed|Accepted) (password|publickey) for (invalid user )?(\S+)"
     r" from (\S+) port (\d+)"
 )
 
