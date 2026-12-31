@@ -77,3 +77,87 @@ def test_firewall_handles_byte_order_mark(tmp_path):
     events, issues = load_firewall(csv_file)
     assert events[0].timestamp_utc == "2026-11-24T14:20:30Z"
     assert issues == []
+
+
+# ---- Edge cases (MEMBER_PLANS.md, 15-20 Dec) ----
+
+def test_empty_files_give_no_events_and_no_issues(tmp_path):
+    ssh = tmp_path / "empty.log"
+    fw = tmp_path / "empty.csv"
+    ssh.write_text("")
+    fw.write_text("")
+    assert load_ssh(ssh) == ([], [])
+    assert load_firewall(fw) == ([], [])
+
+
+def test_firewall_header_only_gives_nothing(tmp_path):
+    fw = tmp_path / "header.csv"
+    fw.write_text("timestamp,src_ip,dst_ip,dst_port,protocol,action,bytes_sent,bytes_received\n")
+    assert load_firewall(fw) == ([], [])
+
+
+def test_firewall_missing_column_flags_every_row(tmp_path):
+    # dst_ip column is gone: the event is still stored, flagged, and rules will skip it.
+    fw = tmp_path / "no_dst.csv"
+    fw.write_text("timestamp,src_ip,dst_port,protocol,action,bytes_sent,bytes_received\n"
+                  "2026-11-24T14:20:30Z,192.0.2.45,22,tcp,denied,0,0\n"
+                  "2026-11-24T14:21:00Z,198.51.100.12,22,tcp,allowed,1,1\n")
+    events, issues = load_firewall(fw)
+    assert len(events) == 2
+    assert all(e.dst_ip is None and not e.is_complete() for e in events)
+    assert [(i.source_record_id, i.field, i.problem) for i in issues] == [
+        (2, "dst_ip", "missing"), (3, "dst_ip", "missing")]
+
+
+def test_firewall_missing_action_column_skips_every_row(tmp_path):
+    # Without "action" we cannot tell allowed from denied, so no event (section 4).
+    fw = tmp_path / "no_action.csv"
+    fw.write_text("timestamp,src_ip,dst_ip,dst_port\n"
+                  "2026-11-24T14:20:30Z,192.0.2.45,203.0.113.10,22\n")
+    events, issues = load_firewall(fw)
+    assert events == []
+    assert [(i.field, i.problem) for i in issues] == [("event_action", "missing")]
+
+
+def test_firewall_short_row_flags_the_missing_values(tmp_path):
+    fw = tmp_path / "short.csv"
+    fw.write_text("timestamp,src_ip,dst_ip,dst_port,protocol,action,bytes_sent,bytes_received\n"
+                  "2026-11-24T14:20:30Z,192.0.2.45\n")
+    events, issues = load_firewall(fw)
+    assert events == []  # the action value is missing too
+    assert issues[0].field == "event_action"
+
+
+def test_ssh_byte_order_mark(tmp_path):
+    log = tmp_path / "bom.log"
+    log.write_text("Nov 24 14:22:01 web sshd[1]: Failed password for deploy from 192.0.2.1 port 2 ssh2\n",
+                   encoding="utf-8-sig")
+    events, issues = load_ssh(log)
+    assert events[0].timestamp_utc == "2026-11-24T14:22:01Z"
+    assert events[0].raw_record.startswith("Nov")  # the BOM is not part of the record
+    assert issues == []
+
+
+def test_unusual_username_is_kept_exactly_as_logged(tmp_path):
+    # Data dictionary section 2: username is stored exactly as logged, case preserved.
+    # We do not "clean" it: the raw value is evidence, and rules compare lower-case.
+    log = tmp_path / "names.log"
+    log.write_text(
+        "Nov 24 14:22:01 web sshd[1]: Failed password for invalid user Ad'min;-- from 192.0.2.1 port 2 ssh2\n"
+        "Nov 24 14:22:02 web sshd[2]: Failed password for invalid user DEPLOY from 192.0.2.1 port 3 ssh2\n"
+        "Nov 24 14:22:03 web sshd[3]: Failed password for invalid user r\u00f6ot from 192.0.2.1 port 4 ssh2\n",
+        encoding="utf-8")
+    events, issues = load_ssh(log)
+    assert [e.username for e in events] == ["Ad'min;--", "DEPLOY", "r\u00f6ot"]
+    assert all('"invalid_user": true' in e.extra for e in events)
+    assert issues == []
+
+
+def test_username_with_a_space_is_unrecognised(tmp_path):
+    # An attacker can type a space in a user name. Our pattern does not accept one,
+    # so the line becomes an issue and no event: a known limitation, but it is counted.
+    log = tmp_path / "space.log"
+    log.write_text("Nov 24 14:22:01 web sshd[1]: Failed password for bad name from 192.0.2.1 port 2 ssh2\n")
+    events, issues = load_ssh(log)
+    assert events == []
+    assert [(i.field, i.problem) for i in issues] == [("line", "unrecognised")]

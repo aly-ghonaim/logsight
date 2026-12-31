@@ -80,3 +80,30 @@ def test_sql_is_never_built_with_string_formatting():
         if has_sql:
             assert 'f"' not in line and "f'" not in line, f"line {line_number}: SQL in an f-string"
             assert '" %' not in line and "' %" not in line, f"line {line_number}: SQL with % formatting"
+
+
+def make_events(count: int) -> list:
+    """count synthetic SSH events, one per second, RFC 5737 addresses only."""
+    from logsight.schema import Event, EventAction
+    events = []
+    for number in range(1, count + 1):
+        events.append(Event(
+            event_id=f"ssh_auth:{number}", source_type="ssh_auth", source_file="big.log",
+            source_record_id=number, raw_record=f"synthetic line {number}",
+            timestamp_utc=f"2026-11-24T{number // 3600 % 24:02d}:{number // 60 % 60:02d}:{number % 60:02d}Z",
+            event_category="authentication", event_action=EventAction.LOGIN_FAILED,
+            username=f"user{number % 50}", src_ip=f"192.0.2.{number % 250 + 1}",
+            src_port=40000 + number % 20000, host="web", auth_method="password",
+            extra='{"pid": 1, "invalid_user": false}'))
+    return events
+
+
+def test_saving_50k_events_takes_a_few_seconds(tmp_path):
+    import time
+    events = make_events(50_000)
+    db = tmp_path / "big.db"
+    start = time.perf_counter()
+    storage.save(db, events, [])
+    seconds = time.perf_counter() - start
+    assert seconds < 5, f"saving 50,000 events took {seconds:.1f} s"
+    assert storage.quality_summary(db)["events_created"] == 50_000
