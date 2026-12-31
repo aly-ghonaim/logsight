@@ -6,7 +6,7 @@ How to read this file:
 
 ---
 
-## Current state (updated Thu 31 Dec 2026, 18:00)
+## Current state (updated Thu 31 Dec 2026, 17:37)
 
 | Checkpoint | Date |
 |---|---|
@@ -15,7 +15,7 @@ How to read this file:
 | Team submission target | Thu 31 Dec |
 | Final deadline (still "proposed") | Fri 1 Jan 2027, 23:59 |
 
-`main` (31 Dec, 18:00): every PR is merged (#1-#23). 139 tests pass. No open pull requests. Held-out result for R1+R2 at N = 5, W = 300 s: precision 0.66, recall 0.68, F1 0.67; the decision tree on the same seeds: 0.89, 0.83, 0.86. Real FortiGate lab (`data/lab/`): R1 and R2 both detected on real FortiGate and OpenSSH logs, 0 false alerts.
+`main` (31 Dec, 17:37): every PR is merged (#1-#23). 139 tests pass. No open pull requests. Held-out result for R1+R2 at N = 5, W = 300 s: precision 0.66, recall 0.68, F1 0.67; the decision tree on the same seeds: 0.89, 0.83, 0.86. Real FortiGate lab (`data/lab/`): R1 and R2 both detected on real FortiGate and OpenSSH logs, 0 false alerts.
 
 | Member | Module | Done | Left |
 |---|---|---|---|
@@ -36,14 +36,14 @@ Team-wide open items:
 
 ## Change log
 
-### Thu 31 Dec 2026, 18:00: Eissa's final results merged
+### Thu 31 Dec 2026, 17:37: Eissa's final results merged
 
 | What changed | From | To | Why |
 |---|---|---|---|
 | Eissa's detection section | Results missing | Final held-out results and the FortiGate loader in the architecture (#21) | Numbers match experiment log runs 2 and 4. |
 | AI-use log | Eissa's #21 row "Pending" | Filled, labelled as written by Claude at Aly's request | Eissa should still rewrite it. |
 
-### Thu 31 Dec 2026, 17:45: real FortiGate lab
+### Thu 31 Dec 2026, 17:30: real FortiGate lab
 
 | What changed | From | To | Why |
 |---|---|---|---|
