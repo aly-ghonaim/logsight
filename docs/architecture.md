@@ -13,6 +13,9 @@ flowchart LR
 
     SSH --> L1["ingestion/ssh_loader.py"]
     FW --> L2["ingestion/firewall_loader.py"]
+    FG["FortiGate traffic log<br/>(optional, instead of the CSV)"] --> L2
+    L2 -. "FortiGate lines" .-> L3["ingestion/fortigate_loader.py"]
+    L3 --> EV
     L1 --> EV["Events and ingest issues<br/>(schema.py)"]
     L2 --> EV
 
@@ -37,7 +40,9 @@ GitHub draws this diagram automatically. For the PDF report, take a screenshot o
 ## 2. What happens in one run
 
 1. `cli.py` checks that both log files exist.
-2. Each loader turns its file into `Event` objects, plus an `IngestIssue` for every problem.
+2. Each loader turns its file into `Event` objects, plus an `IngestIssue` for every problem. The
+   firewall loader also recognises a FortiGate traffic log and passes it to `fortigate_loader.py`.
+   This has not been tested on a log from a real FortiGate yet.
 3. `storage.py` saves the events and issues in SQLite.
 4. `rules.py` gets the events and returns alerts. Each alert lists the IDs of its evidence.
 5. `storage.py` saves the alerts and their evidence IDs (`alert_events` table).

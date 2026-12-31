@@ -50,31 +50,42 @@ own design choice. We did not derive them from data.
 
 ## 3. Discussion
 
-The numbers here come from the **tuning seeds 1-3** with N = 5 and W = 300 s (180 attacks). They
-explain the errors. They are not the final result, which comes from `docs/experiment_log.md`.
+**Final result.** We ran R1 and R2 with the frozen values N = 5 and W = 300 s on the held-out
+seeds 101-103, which hold 180 attacks (`docs/experiment_log.md`, run 2):
+
+| Attacks caught | Attacks missed | False alerts | Precision | Recall | F1 |
+|---|---|---|---|---|---|
+| 122 | 58 | 63 | 0.66 | 0.68 | 0.67 |
+
+**Where the errors come from.** Every error belongs to one of four situations:
 
 | Situation | What happened | Why |
 |---|---|---|
-| Slow brute force | 26 of 30 missed | Guesses 45-90 s apart rarely put 5 failures inside 300 s |
+| Slow brute force | 28 of 30 missed | Guesses 45-90 s apart rarely put 5 failures inside 300 s |
 | Distributed brute force | 30 of 30 missed | R1 counts per IP, and no single IP reaches 5 |
-| User who mistypes 5-6 times | 30 of 30 raised a false alert | It looks the same as fast guessing |
-| Office sharing one IP (NAT) | 30 of 30 raised a false alert | R2 sees one address, not two people |
+| User who mistypes 5-6 times | 30 false alerts | It looks the same as fast guessing |
+| Office sharing one IP (NAT) | 33 false alerts | R2 sees one address, not two people. In 3 of them an ordinary user's login was also involved |
 
-All 60 false alerts and all 56 misses come from these four cases. They were built to be hard for the
-rules, so the headline score depends on how many of them the generator adds.
+These four cases were built to be hard for the rules, so the headline score depends on how many of
+them the generator adds. The rules caught every ordinary brute-force and denied-then-login attack.
 
-**Changing the threshold.** On the tuning seeds with W = 300 s:
+**Choosing the threshold.** On the tuning seeds 1-3 (run 1):
 
-| N | Precision | Recall | F1 |
-|---|---|---|---|
-| 3 | 0.53 | 0.94 | 0.68 |
-| 4 | 0.72 | 0.87 | 0.79 |
-| 5 (current) | 0.67 | 0.69 | 0.68 |
-| 6 | 0.72 | 0.67 | 0.69 |
+| N | W | Precision | Recall | F1 |
+|---|---|---|---|---|
+| 5 (used) | 300 s | 0.67 | 0.69 | 0.68 |
+| 4 | 300 s | 0.72 | 0.87 | 0.79 |
+| 4 (best) | 360 s | 0.73 | 0.89 | 0.80 |
 
-N = 4 scores best, but part of that comes from our generator: its ordinary forgetful users fail only
-1 to 3 times, so N = 4 adds no false alerts compared with N = 5. Real users may fail 4 times, and
-then N = 4 would raise more false alerts than this table shows.
+We kept N = 5 and W = 300 s although N = 4 and W = 360 s scored better. The sweep was run after the
+code freeze, one day before submission, and changing the rule then was too risky. Lowering N is
+future work. Part of the gain also comes from our generator: its ordinary forgetful users fail only 1
+to 3 times, so with W = 300 s, N = 4 adds no false alerts compared with N = 5. Real users may fail 4
+times, and then N = 4 would raise more false alerts than this table shows.
+
+**Compared with the decision tree.** On the same held-out seeds the tree reached precision 0.89,
+recall 0.83 and F1 0.86. The rules score lower, but anyone can check their score by hand, and they
+need no training data.
 
 **False positives and alert fatigue.** A false alert costs an analyst time, and many of them can hide
 a real one. `[cite]` LogSight does not remove these false alerts. It makes them quicker to check: each
@@ -92,6 +103,7 @@ alert states its reason and shows the original log lines.
   as the login.
 - **Our own data.** The same team wrote the generator and the rules, so good scores partly show that
   the code matches our own design.
-- **Held-out seeds.** Seeds 101-103 were already scored when the rules were compared with the
-  decision tree, so the final run is not a completely first look at them.
+- **Held-out seeds.** Seeds 101-103 were first scored on 16 December, when the rules were compared with
+  the decision tree, so the final run was not a completely first look at them. N and W have not
+  changed since then.
 - **Clean, synthetic logs.** We have no evidence yet of how the rules behave on real logs.
