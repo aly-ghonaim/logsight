@@ -113,4 +113,6 @@ Python 3.13).
 - We treat SSH times as UTC. This is true for our data, but many real servers use local time.
 - Firewall lines have no host name, and SSH lines have no destination IP or port.
 - IDs use line numbers, so if someone edits a log file, the IDs can change.
+- IDs do not include the file name. Two SSH logs in one database would get the same IDs, so each run
+  needs its own database file.
 - We only used synthetic data.

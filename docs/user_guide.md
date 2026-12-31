@@ -134,7 +134,9 @@ event IDs behind each alert). Any SQLite viewer can open it, or from Python:
 ```
 
 Running the program again on the same files with the same `--db` replaces the stored events
-instead of duplicating them, because event IDs come from the file and line number.
+instead of duplicating them, because event IDs come from the log type and the line number. For
+different log files, use a new `--db` file. In the same one, the new events would replace the old
+ones.
 
 ## 8. Problems and fixes
 
