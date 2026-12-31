@@ -1,0 +1,22 @@
+Dec 31 15:09:20 kali systemd[1]: Starting ssh.service - OpenBSD Secure Shell server...
+Dec 31 15:09:20 kali sshd[2582]: Server listening on 0.0.0.0 port 22.
+Dec 31 15:09:20 kali sshd[2582]: Server listening on :: port 22.
+Dec 31 15:09:20 kali systemd[1]: Started ssh.service - OpenBSD Secure Shell server.
+Dec 31 15:12:07 kali sshd-session[3901]: Accepted password for kali from 198.51.100.1 port 64398 ssh2
+Dec 31 15:12:07 kali sshd-session[3901]: pam_unix(sshd:session): session opened for user kali(uid=1000) by kali(uid=0)
+Dec 31 15:14:11 kali sshd-session[5063]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=198.51.100.1  user=kali
+Dec 31 15:14:13 kali sshd-session[5063]: Failed password for kali from 198.51.100.1 port 3485 ssh2
+Dec 31 15:14:18 kali sshd-session[5063]: Failed password for kali from 198.51.100.1 port 3485 ssh2
+Dec 31 15:14:22 kali sshd-session[5063]: Failed password for kali from 198.51.100.1 port 3485 ssh2
+Dec 31 15:14:24 kali sshd-session[5063]: Connection reset by authenticating user kali 198.51.100.1 port 3485 [preauth]
+Dec 31 15:14:24 kali sshd-session[5063]: PAM 2 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=198.51.100.1  user=kali
+Dec 31 15:15:32 kali sshd-session[5738]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=198.51.100.1  user=kali
+Dec 31 15:15:34 kali sshd-session[5738]: Failed password for kali from 198.51.100.1 port 42975 ssh2
+Dec 31 15:15:39 kali sshd-session[5738]: Failed password for kali from 198.51.100.1 port 42975 ssh2
+Dec 31 15:15:42 kali sshd-session[5738]: Failed password for kali from 198.51.100.1 port 42975 ssh2
+Dec 31 15:15:43 kali sshd-session[5738]: Connection reset by authenticating user kali 198.51.100.1 port 42975 [preauth]
+Dec 31 15:15:43 kali sshd-session[5738]: PAM 2 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=198.51.100.1  user=kali
+Dec 31 15:16:01 kali sshd-session[5967]: Accepted password for kali from 198.51.100.1 port 54755 ssh2
+Dec 31 15:16:01 kali sshd-session[5967]: pam_unix(sshd:session): session opened for user kali(uid=1000) by kali(uid=0)
+Dec 31 15:28:49 kali sshd-session[12429]: Accepted password for kali from 198.51.100.1 port 39899 ssh2
+Dec 31 15:28:49 kali sshd-session[12429]: pam_unix(sshd:session): session opened for user kali(uid=1000) by kali(uid=0)
