@@ -36,6 +36,13 @@ Team-wide open items:
 
 ## Change log
 
+### Thu 31 Dec 2026, 17:45: real FortiGate lab
+
+| What changed | From | To | Why |
+|---|---|---|---|
+| Firewall evidence | FortiGate loader tested only on a hand-written sample | Real FortiGate-VM 7.4.14 lab on Aly's laptop: R1 and R2 both fired on real logs, matching the answer key (`data/lab/`, experiment log run 4) | Instructor asked for a real Fortinet firewall. |
+| SSH loader | Read only `sshd[pid]` lines | Also reads `sshd-session[pid]` (PR #22) | Kali 2025 / OpenSSH 9.8+ renamed the process; the lab log gave 0 events before the fix. Badrawy to know it for his viva. |
+
 ### Thu 31 Dec 2026, 16:10: last PRs merged, experiments run
 
 | What changed | From | To | Why |
