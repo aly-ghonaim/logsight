@@ -87,7 +87,7 @@ The quality summary reports: lines read, events created, lines skipped, issue co
 
 ## 6. Alerts
 
-`alerts` table: `alert_id`, `rule_id`, `severity` (`low` / `medium` / `high`), `severity_score`, `detection_time`, `reason`.
+`alerts` table: `alert_id`, `rule_id`, `severity` (`low` / `medium` / `high` / `critical`), `severity_score`, `detection_time`, `reason`.
 `alert_events` table: `alert_id`, `event_id`. These are the matched events.
 
 `detection_time` is the `timestamp_utc` of the event that completed the pattern (the `login_success`), **not** the wall-clock time the program ran. This keeps results reproducible.
@@ -101,6 +101,11 @@ The quality summary reports: lines read, events created, lines skipped, issue co
 | Brute force then success | `R1` | A `login_success` is preceded by at least N `login_failed` events (password only) for the same `(username, src_ip)`, within a sliding window W ending at the success. | N=5, W=300 s |
 | Denied then login | `R2` | A `login_success` from `src_ip` is preceded within W2 by at least D firewall `denied` events from the same `src_ip`. The denial must come first. Any destination port counts. | D=1, W2=600 s |
 | Decision tree (benchmark) | `DT` | A `login_success` whose behaviour features (counts and timings of failures and denials in the hour before it; list in `logsight/tree_detector.py`) reach a leaf where at least half of the training logins were attacks. Trained on seeds 1 to 3 only. Never sees usernames, IPs or ports. | max depth 4 |
+
+Edge-case decisions (tested in `tests/test_rules.py`):
+
+- **Window edge:** an event exactly W seconds before the login counts. One second earlier does not. The same holds for W2.
+- **Two logins after one brute force:** each successful login inside the window gets its own alert, even when both use the same failures. An analyst has to check each session.
 
 Known limits (go in the paper): R1 misses a success from a different IP than the failures. R1 cannot tell a forgetful user from an attacker below the threshold. R2 produces false positives behind NAT or shared egress IPs.
 
@@ -145,3 +150,15 @@ Seeds: tune on 1 to 3. Report final results only from held-out seeds 101 to 103.
 | `attack_distributed_brute_force` | attack | 3-4 addresses each guess 2-4 times at one account; the last one gets in | No (user, IP) pair reaches 5: R1 misses |
 
 The mix of hard cases is our choice, so the headline precision and recall depend on it. Report the per-scenario breakdown alongside them.
+
+## 10. Alert export (CSV)
+
+Written by `logsight/export.py`, UTF-8, one row per (alert, matched event), with a header row.
+
+| Columns | Meaning |
+|---|---|
+| `alert_id`, `rule_id`, `severity`, `severity_score`, `detection_time`, `reason` | The alert (section 6), repeated on each of its rows. |
+| `event_id`, `timestamp_utc`, `event_action`, `username`, `src_ip`, `source_file`, `source_record_id`, `raw_record` | One matched event (section 2). |
+
+- If a matched event is not in the event list, the row is kept and `raw_record` says `(record not found)`.
+- Text starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a `'` in front, so a spreadsheet does not run it as a formula. An attacker chooses the username, so log text is not trusted. This changes the exported copy only, never the stored record.

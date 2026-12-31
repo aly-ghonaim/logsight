@@ -3,6 +3,39 @@
 Three peer-reviewed sources per member. Open and read a paper before citing it,
 then replace the draft note with two sentences in your own words.
 
+## Member 3: brute-force detection, event correlation, alert fatigue
+
+Suggested by a web search with Claude on 30 Dec 2026; titles, authors and DOIs were checked against
+the Crossref registry. Nobody has read them yet. Abdullah to open and read each one, tick it, and
+write two sentences in his own words, or replace it.
+
+### 1. Javed and Paxson (2013)
+
+Mobin Javed, Vern Paxson. "Detecting stealthy, distributed SSH brute-forcing." *Proceedings of the
+2013 ACM SIGSAC Conference on Computer and Communications Security (CCS '13)*, 85-96.
+DOI: [10.1145/2508859.2516719](https://doi.org/10.1145/2508859.2516719)
+
+- [ ] Read by Abdullah
+- Note: pending, in Abdullah's own words.
+
+### 2. Kotenko, Gaifulina and Zelichenok (2022)
+
+Igor Kotenko, Diana Gaifulina, Igor Zelichenok. "Systematic Literature Review of Security Event
+Correlation Methods." *IEEE Access*, 10, 43387-43420.
+DOI: [10.1109/ACCESS.2022.3168976](https://doi.org/10.1109/ACCESS.2022.3168976)
+
+- [ ] Read by Abdullah
+- Note: pending, in Abdullah's own words.
+
+### 3. Tariq, Baruwal Chhetri, Nepal and Paris (2025)
+
+Shahroz Tariq, Mohan Baruwal Chhetri, Surya Nepal, Cecile Paris. "Alert Fatigue in Security
+Operations Centres: Research Challenges and Opportunities." *ACM Computing Surveys*, 57(9), 1-38.
+DOI: [10.1145/3723158](https://doi.org/10.1145/3723158)
+
+- [ ] Read by Abdullah
+- Note: pending, in Abdullah's own words.
+
 ## Member 4: evaluating detection systems, and SOC analyst workflow
 
 The draft notes below were written with Claude from summaries of the papers.

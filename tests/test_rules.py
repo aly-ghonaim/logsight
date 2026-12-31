@@ -204,3 +204,33 @@ def test_severity_bands_include_critical():
     from logsight.rules import severity_band
     assert [severity_band(s) for s in (39, 40, 59, 60, 79, 80, 100)] == [
         "low", "medium", "medium", "high", "high", "critical", "critical"]
+
+
+# ---------- Evidence (brief test 5) and the two edge-case decisions (section 7) ----------
+
+def test_every_matched_event_exists_in_the_event_list(tmp_path):
+    from logsight.evaluation import load_dataset
+    from logsight.generators.generate import generate
+    events, _ = load_dataset(generate(1, tmp_path))
+    known_ids = {event.event_id for event in events}
+    alerts = run_rules(events)
+    assert {alert.rule_id for alert in alerts} == {"R1", "R2"}
+    for alert in alerts:
+        assert len(alert.matched_event_ids) >= 2  # a cause and the login
+        for event_id in alert.matched_event_ids:
+            assert event_id in known_ids
+
+
+def test_r1_two_logins_after_one_brute_force_give_two_alerts():
+    first = ssh_event(8, "14:01:00", OK, "deploy", IP)
+    second = ssh_event(9, "14:02:00", OK, "deploy", IP)
+    alerts = rule_brute_force(failures(5) + [first, second])
+    assert [alert.alert_id for alert in alerts] == ["R1:ssh_auth:8", "R1:ssh_auth:9"]
+    # Same five failures, but each alert ends with its own login.
+    assert alerts[0].matched_event_ids[:-1] == alerts[1].matched_event_ids[:-1]
+
+
+def test_r1_second_login_outside_the_window_gives_no_second_alert():
+    first = ssh_event(8, "14:01:00", OK, "deploy", IP)
+    late = ssh_event(9, "14:05:01", OK, "deploy", IP)
+    assert len(rule_brute_force(failures(5) + [first, late])) == 1
