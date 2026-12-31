@@ -8,6 +8,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from logsight.ingestion.fortigate_loader import is_fortigate, load_fortigate
 from logsight.schema import CATEGORY_BY_SOURCE, Event, EventAction, IngestIssue, make_event_id
 
 SOURCE_TYPE = "firewall"
@@ -31,16 +32,21 @@ def to_int(text: str) -> int | None:
 
 
 def load_firewall(path: Path) -> tuple[list[Event], list[IngestIssue]]:
-    """Read a firewall CSV file (header on line 1). Returns (events, issues)."""
+    """Read a firewall log. Returns (events, issues).
+
+    Our own CSV has a header on line 1. A FortiGate log goes to load_fortigate.
+    """
     path = Path(path)
     events: list[Event] = []
     issues: list[IngestIssue] = []
 
     # utf-8-sig strips a byte-order mark that Excel adds, so the first column is
-    # "timestamp", not "﻿timestamp".
+    # "timestamp", not "\ufefftimestamp".
     lines = path.read_text(encoding="utf-8-sig").splitlines()
     if not lines:
         return events, issues
+    if is_fortigate(lines[0]):
+        return load_fortigate(path)
     header = next(csv.reader([lines[0]]))
 
     # Line 1 is the header, so data starts at line 2 (data dictionary section 2).
