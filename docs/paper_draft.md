@@ -24,25 +24,55 @@ Aly Ghoneim, Abdallah Elbadrawy, Abdullah Eissa, Marwan Rasim Ali (CN5010, P5)
 
 ## Abstract
 
-> **TODO (Aly):** write last, about 150-200 words. Facts available: two correlation rules (R1 brute
-> force then success, R2 firewall denial then login) over SSH and firewall logs; synthetic seeded
-> data with four hard cases; held-out precision 0.66, recall 0.68, F1 0.67 for the rules; decision
-> tree benchmark 0.89 / 0.83 / 0.86; 5.5 s for 50,000 records; both attacks found with no false
-> alert on a real FortiGate-VM lab capture.
+> *Claude draft (31 Dec), for Aly to rewrite in his own words.*
+
+LogSight is a small, offline security information and event management (SIEM) tool. It reads SSH
+authentication logs and firewall logs, maps them to one event format, and raises alerts that an
+analyst can check against the original log lines. Two correlation rules look back from every
+successful login: R1 flags at least five failed passwords for the same user and address within
+five minutes, and R2 flags a login from an address the firewall denied in the ten minutes before.
+Each alert carries a reason and a threat score from 0 to 100. We tested the rules on synthetic,
+seeded datasets with a separate answer key. The data includes four hard cases that fixed
+thresholds are not designed to handle. On held-out data the rules reached precision 0.66,
+recall 0.68 and F1 0.67, and every error was one of the hard cases. A decision tree trained on
+behaviour features reached F1 0.86. However, its recall fell to 0.57-0.68 on attack types left out
+of training. The pipeline processed 50,000 records in 5.5 s. On a real FortiGate-VM lab capture,
+both attacks were found with no false alert.
 
 ## 1. Introduction
 
-> **TODO (Aly, owner of the introduction):** the research question, why correlating SSH and
-> firewall logs matters, the safety scope (synthetic data, RFC 5737 addresses, offline, no blocking
-> or remediation), and the contributions. A possible contributions list, all backed by the repo:
-> 1. A pipeline that maps SSH syslog, firewall CSV and FortiGate traffic logs to one event schema
->    with a data-quality summary (section 5).
-> 2. Two explainable correlation rules with a threat score, and alerts that link back to the original
->    log lines (section 6).
-> 3. A seeded generator with a separate answer key and four hard cases built to defeat fixed
->    thresholds (section 4).
-> 4. A held-out evaluation of the rules against a decision-tree benchmark with SHAP explanations,
->    plus a small real-firewall lab check (section 8).
+> *Claude draft (31 Dec), for Aly to rewrite in his own words. The research question is a proposal:
+> Aly to confirm it matches the brief.*
+
+A password-guessing attack on SSH leaves a trail of failed logins, and a blocked connection leaves
+a denial in the firewall log. Each record looks harmless on its own. They matter when they are
+followed by a successful login, because that is the moment an attempt may have become an
+intrusion. A SIEM collects such records from several sources and correlates them, so an analyst
+sees one alert instead of hundreds of separate lines. `[cite: SIEM paper, Aly]`
+
+Many detectors work as black boxes, and an analyst who cannot see why an alert fired has to
+trust it or ignore it. We therefore built LogSight around explainable rules. Every alert states
+its reason in plain words and links to the exact log lines behind it.
+
+**Research question.** How well can two explainable correlation rules over SSH and firewall logs
+find brute-force and firewall-bypass logins, which realistic situations defeat them, and how do
+they compare with a decision tree trained on the same behaviour?
+
+**Scope and safety.** LogSight only reads files. It never blocks, scans or contacts anything. All
+evaluation data is synthetic and uses only RFC 5737 documentation addresses. The one real capture
+comes from an isolated lab with no internet. An alert is an indicator that needs an analyst's
+review, never proof of compromise.
+
+**Contributions.**
+
+1. A pipeline that maps SSH syslog, firewall CSV and FortiGate traffic logs to one event schema
+   with a data-quality summary (section 5).
+2. Two explainable correlation rules with a threat score, and alerts that link back to the original
+   log lines (section 6).
+3. A seeded generator with a separate answer key and four hard cases built to defeat fixed
+   thresholds (section 4).
+4. A held-out evaluation of the rules against a decision-tree benchmark with SHAP explanations,
+   plus a small real-firewall lab check (section 8).
 
 ## 2. Related work
 
@@ -169,15 +199,21 @@ flowchart LR
 
 ## 4. Synthetic data and ground truth
 
-> **TODO (Aly, owner of the data and generator methodology):** write this section in your own words.
-> The facts below come from `logsight/generators/generate.py` and data dictionary section 9.
+> *Claude draft (31 Dec), for Aly to rewrite in his own words. Facts from
+> `logsight/generators/generate.py` and data dictionary section 9.*
 
-- A seeded generator writes three files per dataset: `ssh_auth.log`, `firewall.csv` and
-  `ground_truth.csv` (the answer key). The same seed always gives the same files. Only
-  `evaluation.py` reads the answer key.
-- All addresses are RFC 5737: attackers in 192.0.2.0/24, ordinary users in 198.51.100.0/24.
-- Seeds 1-3 are for tuning (and for training the decision tree). Seeds 101-103 are held out for the
-  final result.
+We could not use real logs. Real logs hold personal data and real addresses, and nobody can say
+for certain which of their logins were attacks. We therefore wrote a generator. From one seed it
+writes an SSH log, a firewall log and a separate answer key, `ground_truth.csv`, which labels every
+record with its scenario and, for attacks, an attack ID. The same seed always gives the same three
+files, so anyone can rebuild our datasets. The detector never reads the answer key; only
+`evaluation.py` opens it.
+
+All addresses come from the RFC 5737 documentation ranges, so no real host can appear. Attacks
+come from 192.0.2.0/24 and ordinary users from 198.51.100.0/24. Because the generator gives the
+answer away through addresses, user names and ports, the decision tree is not allowed to see them
+(section 6.3). We tune on seeds 1-3, which also train the tree, and report final results only on
+the held-out seeds 101-103.
 
 **Table: scenarios in one dataset.**
 
@@ -395,17 +431,28 @@ rule alone and with both rules on one login, over the four bands.*
 
 ### 6.3 Decision-tree benchmark
 
-> **TODO (Aly, owner of `tree_detector.py`):** write this subsection in your own words. Facts from
-> data dictionary section 7 and `logsight/tree_detector.py`:
-> - One candidate per successful login. Six behaviour features over the hour before it:
->   `fails_user_ip_5min`, `fails_user_ip_1h`, `fails_user_any_ip_10min`, `failing_ips_user_10min`,
->   `denies_ip_10min`, `seconds_since_last_fail`.
-> - No username, IP address or port, because the generator would leak the answer through them.
-> - Decision tree, maximum depth 4, trained on seeds 1-3 only. Labels come only through
->   `evaluation.read_attacks`.
-> - The alert reason prints the tree's if/else path. SHAP gives the overall feature ranking and a
->   per-login reason.
-> - It is a benchmark beside R1 and R2, not a replacement (the instructor's 15 Dec feedback).
+> *Claude draft (31 Dec), for Aly to rewrite in his own words. Facts from data dictionary
+> section 7 and `logsight/tree_detector.py`.*
+
+To see how much fixed thresholds leave on the table, we added a decision tree as a benchmark
+beside R1 and R2, not as a replacement. Like the rules, it looks at each successful login and the
+hour before it. It describes the login with six behaviour features:
+
+| Feature | Meaning |
+|---|---|
+| `fails_user_ip_5min` | Password failures, same user and IP, in 5 minutes (R1's own signal) |
+| `fails_user_ip_1h` | The same over an hour, so slow guessing still shows |
+| `fails_user_any_ip_10min` | Failures for this account from any IP in 10 minutes |
+| `failing_ips_user_10min` | How many different IPs those failures came from |
+| `denies_ip_10min` | Firewall denials of this IP in 10 minutes (R2's own signal) |
+| `seconds_since_last_fail` | Time since this account's most recent failure, from any IP |
+
+The tree never sees user names, IP addresses or ports, because our generator would give the
+answer away through them. It has a maximum depth of 4, so the whole tree can be read out loud. It
+is trained on seeds 1-3 only, and it gets its labels only through `evaluation.read_attacks`. A
+login raises a `DT` alert when at least half of the training logins in its leaf were attacks. The
+alert's reason prints the if/else path through the tree. SHAP values (`[cite: SHAP source, Aly]`)
+add an overall ranking of the features and a reason for each login.
 
 ## 7. Evaluation method
 
@@ -639,18 +686,40 @@ section 6 (Badrawy) and `docs/report_experiments.md` "Threats to validity" (Marw
 
 ## 11. Conclusion and future work
 
-> **TODO (Aly):** a short conclusion that answers the research question from section 1. Future work
-> already named in the section files:
-> - Lower N to 4 and W to 360 s, then re-test on new held-out seeds.
-> - Count failures per user across all addresses to catch distributed guessing, and measure the
->   extra false alerts.
-> - Test on larger real log captures.
+> *Claude draft (31 Dec), for Aly to rewrite in his own words.*
+
+Two explainable rules over SSH and firewall logs caught every ordinary brute-force and
+denied-then-login attack in our held-out data. Every error came from one of the four hard cases:
+slow and distributed guessing were missed, and users who mistype often and offices behind one NAT
+address raised false alerts. Overall this gave precision 0.66, recall 0.68 and F1 0.67. A
+decision tree scored higher (F1 0.86), but mainly on attack types it had already seen in training.
+The rules need no training data, and an analyst can check each of their alerts by hand. A small
+lab capture showed the same pipeline working on real FortiGate and OpenSSH logs.
+
+These scores come from data we generated ourselves, so they show how the rules behave on the
+situations we designed, not on a real network.
+
+**Future work.**
+
+- Lower N to 4 and W to 360 s, then re-test on new held-out seeds.
+- Count failures per user across all addresses to catch distributed guessing, and measure the
+  extra false alerts.
+- Test on larger real log captures.
 
 ## 12. AI-use declaration
 
-> **TODO (team):** a short declaration in the team's own words. The full per-PR record is
-> `docs/ai_use_log.md`. Many of its rows are marked "Written by Claude at Aly's request"; each
-> member should rewrite his own rows before submission.
+> *Claude draft (31 Dec), for the team to check and rewrite in its own words. Each member should
+> also rewrite his own rows in `docs/ai_use_log.md` that are marked "Written by Claude at Aly's
+> request".*
+
+Each team member used Claude Code, an AI coding assistant, under UEL policy. It helped write
+code and tests, which were written before the code. It also drafted documentation and sections of
+this paper, guided the FortiGate lab set-up, and ran the experiments at the team lead's request.
+Every number in the results comes from `docs/experiment_log.md`, which records the command and
+commit behind it. The assistant did not supply references: every paper cited here was opened and
+read by a team member. Each module's owner checked the AI-assisted work by running its tests and
+can explain it in the viva. `docs/ai_use_log.md` records, for every pull request, what the
+assistant did and how the member checked it.
 
 ## References
 
