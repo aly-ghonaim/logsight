@@ -86,8 +86,9 @@ in his own words. Only papers that have been read may stay in the final paper.
 ### 2.1 Log parsing and normalisation (Badrawy)
 
 - **He et al. (2017), Drain.** Drain reads log lines as they arrive and groups similar ones, using
-  a tree with a fixed depth. It had the best accuracy on four of its five datasets. We only have two
-  known formats, so we use one fixed pattern for each, but our loader cannot learn a new format.
+  a tree with a fixed depth. It had the best accuracy on four of its five datasets. We only read
+  formats that we already know, so we use fixed rules for each one, but our loader cannot learn a
+  new format.
 - **Zhu et al. (2019).** The paper compares 13 parsers on 16 datasets. Drain has the best average,
   but no parser is good on all of them. It also says hand-written patterns are hard to maintain
   when log formats change, and our SSH loader has this problem.
@@ -670,7 +671,8 @@ section 6 (Badrawy) and `docs/report_experiments.md` "Threats to validity" (Marw
 - We only read failed and accepted logins. Other SSH messages are skipped.
 - A user name with a space in it is not read. The line is counted as skipped, but an attacker could
   use this to hide failed logins from the rules.
-- A log that goes from 31 December to 1 January will get the wrong year.
+- The year of an SSH log is fixed in the code (2026). If we load a log from 2027 without changing it,
+  the SSH events get the wrong year, and R2 finds nothing because the two logs are one year apart.
 - We treat SSH times as UTC. This is true for our data, but many real servers use local time.
 - Firewall lines have no host name, and SSH lines have no destination IP or port.
 - IDs use line numbers, so if someone edits a log file, the IDs can change.
