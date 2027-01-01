@@ -28,10 +28,16 @@ All tests should pass. On macOS or Linux use `python3.12 -m venv .venv` and `.ve
 | Option | Meaning |
 |---|---|
 | `--ssh` | SSH authentication log (syslog text) |
-| `--firewall` | Firewall log (CSV with a header row) |
+| `--firewall` | Firewall log: our CSV with a header row, or a FortiGate traffic log |
 | `--db` | SQLite file to write. It is created if it does not exist. |
 
 If an input file does not exist, the program stops with a "file not found" message.
+
+To try it on the real FortiGate log from our lab:
+
+```
+.venv\Scripts\python -m logsight.cli run --ssh data/lab/ssh_lab.log --firewall data/lab/fortigate_lab.log --db lab.db
+```
 
 ## 3. Run it on a generated dataset
 
@@ -108,8 +114,9 @@ Nov 24 14:22:01 webserver sshd[4821]: Failed password for invalid user admin fro
 Nov 24 14:22:30 webserver sshd[4827]: Accepted password for deploy from 192.0.2.45 port 51246 ssh2
 ```
 
-The year is not in the log; it comes from `LOGSIGHT_YEAR` in `logsight/config.py` (2026). Times
-are treated as UTC.
+The year is not in the log; it comes from `LOGSIGHT_YEAR` in `logsight/config.py` (2026). For a log
+from another year, change it first. If you don't, the SSH times get the wrong year and R2 finds
+nothing. Times are treated as UTC.
 
 **Firewall CSV**, with this header on line 1:
 
@@ -120,6 +127,15 @@ timestamp,src_ip,dst_ip,dst_port,protocol,action,bytes_sent,bytes_received
 
 Timestamps must be ISO 8601 UTC with a `Z`. A byte-order mark at the start (added by Excel) is
 handled.
+
+**FortiGate traffic log**, one record per line, for example:
+
+```
+date=2026-11-24 time=16:20:30 eventtime=1795530030000000000 tz="+0200" logid="0000000013" type="traffic" srcip=192.0.2.45 srcport=51230 dstip=203.0.113.10 dstport=22 proto=6 action="deny"
+```
+
+The program knows the format from the first line. Download the log from **Log & Report > Forward
+Traffic**.
 
 Only synthetic data with documentation IP ranges (192.0.2.0/24, 198.51.100.0/24,
 203.0.113.0/24) may be used in this project.

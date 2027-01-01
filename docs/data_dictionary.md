@@ -53,7 +53,7 @@ Example: `Nov 24 14:22:01 webserver sshd[4821]: Failed password for invalid user
 |---|---|
 | `Nov 24 14:22:01` | `timestamp_utc`, using `LOGSIGHT_YEAR`. The day can be space-padded (`Nov  4`), so the loader must handle both. |
 | `webserver` | `host` |
-| `sshd[4821]` | `extra.pid` |
+| `sshd[4821]`, or `sshd-session[4821]` in OpenSSH 9.8 and later | `extra.pid` |
 | `Failed password` | `event_action=login_failed`, `auth_method=password` |
 | `Accepted password` / `Accepted publickey` | `event_action=login_success`, `auth_method` from the text |
 | `invalid user admin` | `username=admin`, `extra.invalid_user=true` |
@@ -88,7 +88,7 @@ Example: `date=2026-11-24 time=16:20:30 eventtime=1795530030000000000 tz="+0200"
 
 - Only `type="traffic"` lines become events. Other log types give one issue.
 - `date` and `time` alone are the firewall's local time. Without `eventtime` or `tz` the time is stored as null and flagged.
-- Written from Fortinet's log message reference and tested on hand-written lines. Not tested yet on a log from a real FortiGate.
+- Written from Fortinet's log message reference. Tested on hand-written lines and on one real log from a FortiGate-VM 7.4.14 (`data/lab/README.md`).
 
 ## 4. Lines that cannot become events
 

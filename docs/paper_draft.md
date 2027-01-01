@@ -250,9 +250,9 @@ Source: `docs/report_pipeline_normalisation.md`. Owner: Badrawy. His limitations
 
 ### 5.1 Overview
 
-LogSight reads an SSH log, which is free text, and a firewall log, which is a CSV file. The rules
-need to compare the two, so we first turn every line into the same kind of record, called an
-`Event`.
+LogSight reads an SSH log, which is free text, and a firewall log, which is our own CSV file or a
+FortiGate traffic log. The rules need to compare the two, so we first turn every line into the same
+kind of record, called an `Event`.
 
 1. `load_ssh` and `load_firewall` read the files. Each returns a list of events and a list of
    issues.
@@ -280,6 +280,9 @@ name come from the start of the line.
 - A one-digit day has an extra space (`Nov  4`), and the loader accepts that.
 - Month names come from a small table in the code. Python's `%b` depends on the language of the
   computer, so it could fail on a laptop that is not set to English.
+- OpenSSH 9.8 and later write `sshd-session` as the process name, not `sshd`. Our pattern only
+  accepted `sshd`, so it found no logins at all in the log from our FortiGate lab (section 8.5). It
+  now accepts both names, and a test checks this.
 
 ### 5.4 Firewall log
 
@@ -287,8 +290,14 @@ We read the CSV line by line so we can keep each original line. The header is li
 starts at line 2. Excel can add a hidden byte-order mark at the start of a file, and the loader
 removes it. If it stayed, the `timestamp` column would not be found.
 
-> **TODO (Badrawy):** one paragraph on the FortiGate traffic-log loader (data dictionary section 3,
-> Source C), and on the `sshd-session[pid]` change (PR #22) that the lab capture needed.
+The same loader also reads FortiGate traffic logs. Each line is a list of `key=value` pairs, and the
+loader knows which format it has from the first line, so the command does not change. The time comes
+from `eventtime`, which is already in UTC. If it is missing, we need `date`, `time` and `tz`
+together, because `date` and `time` alone are the firewall's local time. The action `deny` becomes
+`denied`. Actions such as `accept`, `close` and `timeout` become `allowed`, because the policy let
+the session through. A value in quotes is read as one piece, so text inside it cannot look like
+another field. The rules did not need any change. In the lab, the loader read all 22 firewall lines
+of a real FortiGate-VM 7.4.14 log.
 
 ### 5.5 Time
 
@@ -329,10 +338,12 @@ appear in the log, and the rules ignore capital letters when they compare them.
 | Seed 1 | 1,766 | 1,521 | 3,287 | 0 | 0 |
 | Seed 2 | 1,737 | 1,521 | 3,258 | 0 | 0 |
 | Seed 3 | 1,735 | 1,519 | 3,254 | 0 | 0 |
+| FortiGate lab | 22 | 22 | 31 | 13 | 13 |
 
 The four issues in the sample files are an unknown SSH message, an unknown firewall action, an
-invalid IP and an invalid time. The generator only makes clean lines, so bad lines are only tested
-by the sample files and the unit tests.
+invalid IP and an invalid time. The 13 skipped lines in the lab log are messages that we do not use,
+for example when the SSH service starts or PAM opens a session. The generator only makes clean
+lines, so it does not test bad lines.
 
 **Table: storage speed.** Median of 5 runs on a cloud machine (Intel Xeon 2.30 GHz, 2 cores,
 Python 3.13).
@@ -342,8 +353,8 @@ Python 3.13).
 | Save events | 0.007 s | 0.032 s | 0.169 s |
 | Read SSH lines | not measured | not measured | 0.62 s |
 
-> **Note for the editor:** this table was measured on a different machine from the end-to-end
-> latency in section 8.4. Say so in the text, or re-measure on the same laptop.
+We measured this table on a cloud machine and the latency in section 8.4 on a laptop, so the times in
+the two tables cannot be compared.
 
 ### 5.9 Reproducibility
 
@@ -665,6 +676,7 @@ section 6 (Badrawy) and `docs/report_experiments.md` "Threats to validity" (Marw
 - IDs use line numbers, so if someone edits a log file, the IDs can change.
 - IDs do not include the file name. Two SSH logs in one database would get the same IDs, so each
   run needs its own database file.
+- We tried the FortiGate loader on one small lab log only.
 
 **Evaluation** (Marwan, Eissa):
 
