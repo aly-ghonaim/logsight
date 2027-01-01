@@ -42,7 +42,7 @@ GitHub draws this diagram automatically. For the PDF report, take a screenshot o
 1. `cli.py` checks that both log files exist.
 2. Each loader turns its file into `Event` objects, plus an `IngestIssue` for every problem. The
    firewall loader also recognises a FortiGate traffic log and passes it to `fortigate_loader.py`.
-   This has not been tested on a log from a real FortiGate yet.
+   It was tried on one small log from a real FortiGate (`data/lab/README.md`).
 3. `storage.py` saves the events and issues in SQLite.
 4. `rules.py` gets the events and returns alerts. Each alert lists the IDs of its evidence.
 5. `storage.py` saves the alerts and their evidence IDs (`alert_events` table).
