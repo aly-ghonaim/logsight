@@ -91,8 +91,8 @@ Approach with Fixed Depth Tree." *IEEE International Conference on Web Services
 
 - [ ] Read by Badrawy
 - Note: Drain reads log lines as they arrive and groups similar ones, using a tree with a
-  fixed depth. It had the best accuracy on four of its five datasets. We only have two known
-  formats, so we use one fixed pattern for each, but our loader cannot learn a new format.
+  fixed depth. It had the best accuracy on four of its five datasets. We only read formats that we
+  already know, so we use fixed rules for each one, but our loader cannot learn a new format.
 
 ### 2. Zhu et al. (2019)
 
