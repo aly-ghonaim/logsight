@@ -78,7 +78,7 @@ them the generator adds. The rules caught every ordinary brute-force and denied-
 | 4 (best) | 360 s | 0.73 | 0.89 | 0.80 |
 
 We kept N = 5 and W = 300 s although N = 4 and W = 360 s scored better. The sweep was run after the
-code freeze, one day before submission, and changing the rule then was too risky. Lowering N is
+code freeze, and changing the rule then was too risky. Lowering N is
 future work. Part of the gain also comes from our generator: its ordinary forgetful users fail only 1
 to 3 times, so with W = 300 s, N = 4 adds no false alerts compared with N = 5. Real users may fail 4
 times, and then N = 4 would raise more false alerts than this table shows.
